@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import os
 from pathlib import Path
@@ -35,7 +35,7 @@ class UpdateModal(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             head,
-            text="🚀 Software Update Available",
+            text="Software Update Available",
             font=ctk.CTkFont(size=20, weight="bold"),
             text_color="#38BDF8",
         ).pack(anchor="w")
@@ -45,7 +45,7 @@ class UpdateModal(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             v_row,
-            text=f"Current: v{APP_VERSION}  ➔  ",
+            text=f"Current: v{APP_VERSION}  >  ",
             font=ctk.CTkFont(size=12),
             text_color="#94A3B8",
         ).pack(side="left")
@@ -72,7 +72,7 @@ class UpdateModal(ctk.CTkToplevel):
 
         ctk.CTkButton(
             gh_bar,
-            text="🌐 Open GitHub Page in Browser",
+            text="Open GitHub Page in Browser",
             height=26,
             corner_radius=6,
             fg_color="#0284C7",
@@ -124,7 +124,7 @@ class UpdateModal(ctk.CTkToplevel):
 
         self.btn_action = ctk.CTkButton(
             footer,
-            text="⚡ Update Now (Auto Download & Install)",
+            text="Update Now (Auto Download & Install)",
             height=38,
             corner_radius=8,
             fg_color="#2563EB",
@@ -137,7 +137,7 @@ class UpdateModal(ctk.CTkToplevel):
 
         self.btn_browser = ctk.CTkButton(
             footer,
-            text="🌐 Download in Browser",
+            text="Download in Browser",
             width=150,
             height=38,
             corner_radius=8,
@@ -237,10 +237,10 @@ class UpdateModal(ctk.CTkToplevel):
 
     def _on_download_complete(self) -> None:
         self.prog_bar.set(1.0)
-        self.lbl_progress.configure(text="✓ Update downloaded! Launching installer to replace & update now…", text_color="#34D399")
+        self.lbl_progress.configure(text="Update downloaded! Launching installer to replace & update now…", text_color="#34D399")
         self.btn_action.configure(
             state="disabled",
-            text="🚀 Updating & Replacing Application…",
+            text="Updating & Replacing Application…",
             fg_color="#10B981",
         )
         self.btn_browser.configure(state="disabled")
@@ -262,7 +262,7 @@ class UpdateModal(ctk.CTkToplevel):
         self.after(900, _launch)
 
     def _reset_buttons(self) -> None:
-        self.btn_action.configure(state="normal", text="⚡ Update Now (Auto Download & Install)")
+        self.btn_action.configure(state="normal", text="Update Now (Auto Download & Install)")
         self.btn_browser.configure(state="normal")
         self.btn_later.configure(state="normal", text="Later")
 

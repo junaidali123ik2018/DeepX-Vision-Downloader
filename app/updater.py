@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass
 import json
@@ -85,7 +85,7 @@ def download_update_installer(
         target_dir = Path(os.environ.get("TEMP", ".")) / "DeepX_Vision_Update"
     target_dir.mkdir(parents=True, exist_ok=True)
 
-    filename = download_url.split("/")[-1] or "DeepX_Vision_Update_Setup.exe"
+    filename = os.path.basename(download_url.split("?")[0]) or "DeepX_Vision_Update_Setup.exe"
     if not filename.endswith(".exe"):
         filename += ".exe"
     dest_path = target_dir / filename
@@ -164,13 +164,181 @@ def apply_update_and_restart(installer_path: Path) -> None:
 
 
 def update_core_engine_ytdlp(on_output: Optional[Callable[[str], None]] = None) -> tuple[bool, str]:
-    """Updates yt-dlp core extraction rules."""
+    """Updates yt-dlp core extraction rules (works in both Source and Frozen .exe mode)."""
     try:
-        cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
-        out = (proc.stdout + "\n" + proc.stderr).strip()
-        if proc.returncode == 0:
-            return True, "Core Engine (yt-dlp) successfully updated to latest version!"
-        return False, f"Update exited with code {proc.returncode}:\n{out[:300]}"
+        if not getattr(sys, "frozen", False):
+            cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+            out = (proc.stdout + "\n" + proc.stderr).strip()
+            if proc.returncode == 0:
+                return True, "Core Engine (yt-dlp) successfully updated to latest version!"
+            return False, f"Update exited with code {proc.returncode}:\n{out[:300]}"
+        else:
+            ok, msg = _update_ytdlp_live_wheel(on_output)
+            return ok, msg
     except Exception as e:
         return False, f"Engine update failed: {e}"
+
+
+CORE_REQUIREMENTS = [
+    ("yt-dlp", "yt-dlp", "yt-dlp[default]"),
+    ("customtkinter", "customtkinter", "customtkinter"),
+    ("imageio-ffmpeg", "imageio-ffmpeg", "imageio-ffmpeg"),
+    ("pillow", "Pillow", "pillow"),
+    ("pywebview", "pywebview", "pywebview"),
+    ("curl_cffi", "curl-cffi", "curl_cffi"),
+    ("pythonnet", "pythonnet", "pythonnet"),
+    ("pycryptodomex", "pycryptodomex", "pycryptodomex"),
+    ("certifi", "certifi", "certifi"),
+    ("websockets", "websockets", "websockets"),
+    ("brotli", "Brotli", "brotli"),
+    ("requests", "requests", "requests"),
+]
+
+
+def _get_live_packages_dir() -> Path:
+    base = Path(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")) / "DeepX Vision Downloader" / "live_packages"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def _update_ytdlp_live_wheel(on_progress: Optional[Callable[[str], None]] = None) -> tuple[bool, str]:
+    """Downloads latest yt-dlp pure-Python wheel from PyPI and extracts into live_packages."""
+    import io
+    import shutil
+    import zipfile
+
+    if on_progress:
+        on_progress("Fetching latest yt-dlp info from PyPI...")
+    resp = requests.get("https://pypi.org/pypi/yt-dlp/json", timeout=15)
+    resp.raise_for_status()
+    data = resp.json()
+    latest_ver = data["info"]["version"]
+
+    wheel_url = None
+    for f in data.get("urls", []):
+        if f.get("packagetype") == "bdist_wheel" and str(f.get("filename", "")).endswith(".whl"):
+            wheel_url = f.get("url")
+            break
+    if not wheel_url:
+        return False, "Could not find yt-dlp wheel on PyPI."
+
+    if on_progress:
+        on_progress(f"Downloading yt-dlp {latest_ver}...")
+    whl_resp = requests.get(wheel_url, timeout=60)
+    whl_resp.raise_for_status()
+
+    live_dir = _get_live_packages_dir()
+    # Clean old yt_dlp / yt_dlp-*.dist-info in live_dir before extracting
+    for item in live_dir.iterdir():
+        if item.name == "yt_dlp" or item.name.startswith("yt_dlp-"):
+            if item.is_dir():
+                shutil.rmtree(item, ignore_errors=True)
+            else:
+                item.unlink(missing_ok=True)
+
+    with zipfile.ZipFile(io.BytesIO(whl_resp.content)) as zf:
+        zf.extractall(live_dir)
+
+    return True, f"yt-dlp updated to {latest_ver} in live_packages! Restart app to apply."
+
+
+def get_installed_package_versions() -> dict[str, str]:
+    """Returns installed version strings for CORE_REQUIREMENTS."""
+    import importlib.metadata as importlib_metadata
+
+    versions: dict[str, str] = {}
+    for dist_name, _, _ in CORE_REQUIREMENTS:
+        ver = "Unknown"
+        try:
+            ver = importlib_metadata.version(dist_name)
+        except Exception:
+            try:
+                mod_name = dist_name.replace("-", "_")
+                mod = __import__(mod_name)
+                ver = str(getattr(mod, "__version__", getattr(mod, "version", "Installed")))
+            except Exception:
+                pass
+        versions[dist_name] = ver
+    return versions
+
+
+def check_requirements_updates() -> list[dict]:
+    """Checks PyPI for latest versions of all CORE_REQUIREMENTS."""
+    installed_map = get_installed_package_versions()
+    results: list[dict] = []
+
+    for dist_name, pypi_name, pip_spec in CORE_REQUIREMENTS:
+        inst = installed_map.get(dist_name, "Unknown")
+        latest = "Error"
+        outdated = False
+        try:
+            r = requests.get(f"https://pypi.org/pypi/{pypi_name}/json", timeout=6)
+            if r.status_code == 200:
+                latest = str(r.json().get("info", {}).get("version", "Unknown"))
+                if inst not in ("Unknown", "Installed") and latest != "Unknown":
+                    outdated = parse_version_tuple(latest) > parse_version_tuple(inst)
+        except Exception:
+            latest = "Offline"
+        results.append({
+            "name": dist_name,
+            "pip_spec": pip_spec,
+            "installed": inst,
+            "latest": latest,
+            "outdated": outdated,
+        })
+    return results
+
+
+def _find_system_python() -> Optional[list[str]]:
+    """Finds a usable system Python command when running from frozen .exe."""
+    import shutil
+
+    for candidate in (["py", "-3.14"], ["py", "-3"], ["py"], ["python"]):
+        exe = shutil.which(candidate[0])
+        if exe:
+            try:
+                p = subprocess.run(candidate + ["--version"], capture_output=True, text=True, timeout=5)
+                if p.returncode == 0:
+                    return candidate
+            except Exception:
+                pass
+    return None
+
+
+def update_all_requirements(on_progress: Optional[Callable[[str], None]] = None) -> tuple[bool, str]:
+    """
+    Manually updates all core software requirements.
+    - In source mode: upgrades all packages via sys.executable -m pip.
+    - In frozen .exe mode: updates yt-dlp live wheel + upgrades system Python packages if Python is installed.
+    """
+    specs = [spec for _, _, spec in CORE_REQUIREMENTS]
+    try:
+        if not getattr(sys, "frozen", False):
+            if on_progress:
+                on_progress("Upgrading all requirements via pip...")
+            cmd = [sys.executable, "-m", "pip", "install", "--upgrade"] + specs
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+            out = (proc.stdout + "\n" + proc.stderr).strip()
+            if proc.returncode == 0:
+                return True, "All requirements successfully updated! Restart the app to use the new versions."
+            return False, f"pip update failed (code {proc.returncode}):\n{out[-400:]}"
+
+        # Frozen .exe mode
+        messages = []
+        ok_live, msg_live = _update_ytdlp_live_wheel(on_progress)
+        messages.append(msg_live)
+
+        py_cmd = _find_system_python()
+        if py_cmd:
+            if on_progress:
+                on_progress("Upgrading Python environment packages...")
+            cmd = py_cmd + ["-m", "pip", "install", "--upgrade"] + specs
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+            if proc.returncode == 0:
+                messages.append("System Python packages also updated.")
+            else:
+                messages.append(f"System Python pip exited with code {proc.returncode}.")
+        return ok_live, " ".join(messages)
+    except Exception as e:
+        return False, f"Requirements update failed: {e}"

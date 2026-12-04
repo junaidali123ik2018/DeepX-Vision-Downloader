@@ -7,7 +7,7 @@ import customtkinter as ctk
 from PIL import Image
 
 from app.utils import get_asset_path
-from app.version import APP_EDITION, APP_NAME, APP_VERSION
+from app.version import APP_EDITION, APP_NAME, APP_VERSION, AUTHOR
 
 
 class SplashScreen(ctk.CTkToplevel):
@@ -68,7 +68,7 @@ class SplashScreen(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             outer,
-            text=f"{APP_EDITION}  •  v{APP_VERSION}",
+            text=f"{APP_EDITION}  •  v{APP_VERSION}  •  by {AUTHOR}",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#38BDF8",
         ).pack(pady=(0, 24))

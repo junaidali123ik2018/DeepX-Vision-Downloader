@@ -8,8 +8,15 @@ import customtkinter as ctk
 from app.settings import AppSettings
 from ui.browser_window import BrowserManager, get_cookie_file_path
 from app.license import license_mgr
-from app.updater import check_for_updates, update_core_engine_ytdlp
-from app.version import APP_NAME, APP_EDITION, APP_VERSION
+from app.updater import (
+    CORE_REQUIREMENTS,
+    check_for_updates,
+    check_requirements_updates,
+    get_installed_package_versions,
+    update_all_requirements,
+    update_core_engine_ytdlp,
+)
+from app.version import APP_NAME, APP_EDITION, APP_VERSION, AUTHOR
 from ui.update_modal import UpdateModal
 
 # Settings Dialog Theme Palette
@@ -104,6 +111,7 @@ class SettingsDialog(ctk.CTkToplevel):
             ("download", "⬇", "Download"),
             ("auth", "👤", "Authorization"),
             ("license", "👑", "License & Pro"),
+            ("updates", "🔄", "Updates & Deps"),
             ("about", "ℹ", "About"),
         ]
 
@@ -136,6 +144,7 @@ class SettingsDialog(ctk.CTkToplevel):
         self._build_download_tab()
         self._build_auth_tab()
         self._build_license_tab()
+        self._build_updates_tab()
         self._build_about_tab()
 
         self.switch_tab(initial_tab)
@@ -235,7 +244,7 @@ class SettingsDialog(ctk.CTkToplevel):
         self.sound_var = ctk.BooleanVar(value=getattr(self.settings, "play_sound_on_complete", True))
         ctk.CTkCheckBox(
             app_set,
-            text="Play audio sound when video download completes (🔊 Chime)",
+            text="Play audio sound when video download completes (Chime)",
             variable=self.sound_var,
             text_color="#CBD5E1",
             fg_color="#3B82F6",
@@ -250,7 +259,7 @@ class SettingsDialog(ctk.CTkToplevel):
         header_row.pack(fill="x", padx=16, pady=(12, 4))
         ctk.CTkLabel(
             header_row,
-            text="🌐 In-App Browser Engine & Extension",
+            text="In-App Browser Engine & Extension",
             text_color=SET_INK,
             font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
         ).pack(side="left")
@@ -300,7 +309,7 @@ class SettingsDialog(ctk.CTkToplevel):
             install_or_open_browser_extension(chosen)
             # Show guidance dialog
             info_win = ctk.CTkToplevel(self)
-            info_win.title("🧩 Browser Extension Setup Guide")
+            info_win.title("Browser Extension Setup Guide")
             info_win.geometry("520x340")
             info_win.transient(self)
             info_win.grab_set()
@@ -308,7 +317,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
             ctk.CTkLabel(
                 info_win,
-                text="🧩 Add HQ Downloader Extension to Browser",
+                text="Add HQ Downloader Extension to Browser",
                 font=ctk.CTkFont(family="Segoe UI", size=16, weight="bold"),
                 text_color="#38BDF8",
             ).pack(anchor="w", padx=20, pady=(20, 10))
@@ -318,7 +327,7 @@ class SettingsDialog(ctk.CTkToplevel):
                 "1. Browser k top-right par 'Developer Mode' toggle ON karein.\n"
                 "2. 'Load unpacked' button par click karein.\n"
                 "3. Jo folder Explorer ma khula hay (extension folder) usay select karein.\n\n"
-                "✓ Is k baad YouTube, TikTok, Facebook, Instagram, Twitter/X or har video par "
+                "Is k baad YouTube, TikTok, Facebook, Instagram, Twitter/X or har video par "
                 "Download button or Extension Popup active ho jayega!"
             )
             ctk.CTkLabel(
@@ -345,7 +354,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             test_row,
-            text="🔒 Dedicated Isolated Profile & Custom MV3 Browser Extension.",
+            text="Dedicated Isolated Profile & Custom MV3 Browser Extension.",
             text_color="#64748B",
             font=ctk.CTkFont(family="Segoe UI", size=11, slant="italic"),
             wraplength=270,
@@ -354,7 +363,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             test_row,
-            text="🧩 Install Extension",
+            text="Install Extension",
             width=135,
             height=28,
             fg_color="#2563EB",
@@ -419,7 +428,7 @@ class SettingsDialog(ctk.CTkToplevel):
         )
         ctk.CTkButton(
             f_row,
-            text="📁 Browse",
+            text="Browse",
             width=80,
             height=30,
             fg_color="#334155",
@@ -706,7 +715,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_box,
-            text="🌐 Log In via Built-in Browser (Automatic & Permanent)",
+            text="Log In via Built-in Browser (Automatic & Permanent)",
             height=36,
             fg_color="#2563EB",
             hover_color="#1D4ED8",
@@ -716,7 +725,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_box,
-            text="📁 Import cookies.txt File",
+            text="Import cookies.txt File",
             height=32,
             fg_color="#334155",
             hover_color="#475569",
@@ -726,7 +735,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_box,
-            text="🌐 Use Google Chrome Session",
+            text="Use Google Chrome Session",
             height=32,
             fg_color="#334155",
             hover_color="#475569",
@@ -735,7 +744,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_box,
-            text="🌐 Use Microsoft Edge Session",
+            text="Use Microsoft Edge Session",
             height=32,
             fg_color="#334155",
             hover_color="#475569",
@@ -744,7 +753,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_box,
-            text="🦊 Use Firefox Session",
+            text="Use Firefox Session",
             height=32,
             fg_color="#1E2230",
             hover_color="#2D3548",
@@ -789,7 +798,7 @@ class SettingsDialog(ctk.CTkToplevel):
             self.clipboard_append(license_mgr.machine_id)
             messagebox.showinfo("Copied", "Machine ID copied to clipboard!")
 
-        ctk.CTkButton(m_row, text="📋 Copy ID", width=80, height=26, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
+        ctk.CTkButton(m_row, text="Copy ID", width=80, height=26, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
 
         if license_mgr.is_pro():
             # Action buttons for Pro user
@@ -818,7 +827,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
             ctk.CTkButton(
                 actions_box,
-                text="🔑 Change Key",
+                text="Change Key",
                 height=38,
                 fg_color="#334155",
                 hover_color="#475569",
@@ -828,7 +837,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
             ctk.CTkButton(
                 actions_box,
-                text="🚪 Logout / Deactivate",
+                text="Logout / Deactivate",
                 height=38,
                 fg_color="#451A1A",
                 hover_color="#7F1D1D",
@@ -839,7 +848,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
             ctk.CTkButton(
                 actions_box,
-                text="🛒 View Pricing & Status",
+                text="View Pricing & Status",
                 height=38,
                 fg_color="#F97316",
                 hover_color="#EA580C",
@@ -876,14 +885,14 @@ class SettingsDialog(ctk.CTkToplevel):
                     return
                 ok, msg = license_mgr.activate_key(k)
                 if ok:
-                    messagebox.showinfo("Activated! 🎉", msg)
+                    messagebox.showinfo("License Activated", msg)
                     for w in page.winfo_children():
                         w.destroy()
                     self._build_license_tab_content(page)
                 else:
                     messagebox.showerror("Error", msg)
 
-            ctk.CTkButton(key_input_row, text="⚡ Activate", width=95, height=34, fg_color="#2563EB", hover_color="#1D4ED8", font=ctk.CTkFont(size=12, weight="bold"), command=activate_action).pack(side="left")
+            ctk.CTkButton(key_input_row, text="Activate", width=95, height=34, fg_color="#2563EB", hover_color="#1D4ED8", font=ctk.CTkFont(size=12, weight="bold"), command=activate_action).pack(side="left")
 
             # Buy Plans Button
             btn_box = ctk.CTkFrame(page, fg_color="transparent")
@@ -896,7 +905,7 @@ class SettingsDialog(ctk.CTkToplevel):
 
             ctk.CTkButton(
                 btn_box,
-                text="🛒 View Commercial Plans (Lifetime $60 / Family $90) ➔",
+                text="View Licensing Plans",
                 height=38,
                 fg_color="#F97316",
                 hover_color="#EA580C",
@@ -904,6 +913,158 @@ class SettingsDialog(ctk.CTkToplevel):
                 font=ctk.CTkFont(size=12, weight="bold"),
                 command=open_pricing,
             ).pack(fill="x")
+
+    def _build_updates_tab(self) -> None:
+        page = ctk.CTkFrame(self.content_area, fg_color="transparent")
+        self.pages["updates"] = page
+
+        ctk.CTkLabel(page, text="Requirements & Engine Updates", font=ctk.CTkFont(size=18, weight="bold"), text_color=SET_INK).pack(
+            anchor="w", pady=(0, 6)
+        )
+        ctk.CTkLabel(
+            page,
+            text="Check and manually update yt-dlp, FFmpeg, WebView, and core dependencies.",
+            font=ctk.CTkFont(size=12),
+            text_color=SET_MUTED,
+        ).pack(anchor="w", pady=(0, 12))
+
+        card = ctk.CTkFrame(page, fg_color=SET_CARD, border_width=1, border_color=SET_BORDER, corner_radius=10)
+        card.pack(fill="both", expand=True, padx=2, pady=2)
+
+        # Action Bar
+        top_bar = ctk.CTkFrame(card, fg_color="transparent")
+        top_bar.pack(fill="x", padx=14, pady=(12, 8))
+
+        btn_check = ctk.CTkButton(
+            top_bar,
+            text="🔍 Check Updates",
+            height=34,
+            width=145,
+            fg_color="#2563EB",
+            hover_color="#1D4ED8",
+            font=ctk.CTkFont(size=12, weight="bold"),
+        )
+        btn_check.pack(side="left", padx=(0, 8))
+
+        btn_update_all = ctk.CTkButton(
+            top_bar,
+            text="⚡ Update All Requirements",
+            height=34,
+            fg_color="#10B981",
+            hover_color="#059669",
+            font=ctk.CTkFont(size=12, weight="bold"),
+        )
+        btn_update_all.pack(side="left", fill="x", expand=True)
+
+        lbl_status = ctk.CTkLabel(
+            card,
+            text="Click 'Check Updates' to compare with PyPI, or 'Update All Requirements' to upgrade now.",
+            font=ctk.CTkFont(size=11),
+            text_color=SET_MUTED,
+            anchor="w",
+            wraplength=460,
+            justify="left",
+        )
+        lbl_status.pack(fill="x", padx=14, pady=(0, 8))
+
+        # Table Header
+        hdr = ctk.CTkFrame(card, fg_color="#0F172A", height=30, corner_radius=6)
+        hdr.pack(fill="x", padx=14, pady=(0, 4))
+        hdr.pack_propagate(False)
+        ctk.CTkLabel(hdr, text="PACKAGE", width=140, anchor="w", font=ctk.CTkFont(size=11, weight="bold"), text_color="#94A3B8").pack(side="left", padx=(10, 4))
+        ctk.CTkLabel(hdr, text="INSTALLED", width=95, anchor="w", font=ctk.CTkFont(size=11, weight="bold"), text_color="#94A3B8").pack(side="left", padx=4)
+        ctk.CTkLabel(hdr, text="LATEST", width=95, anchor="w", font=ctk.CTkFont(size=11, weight="bold"), text_color="#94A3B8").pack(side="left", padx=4)
+        ctk.CTkLabel(hdr, text="STATUS", anchor="w", font=ctk.CTkFont(size=11, weight="bold"), text_color="#94A3B8").pack(side="left", fill="x", expand=True, padx=4)
+
+        scroll_list = ctk.CTkScrollableFrame(card, fg_color="transparent")
+        scroll_list.pack(fill="both", expand=True, padx=10, pady=(0, 12))
+
+        row_widgets: dict[str, tuple[ctk.CTkLabel, ctk.CTkLabel, ctk.CTkLabel]] = {}
+
+        def _populate_initial():
+            for w in scroll_list.winfo_children():
+                w.destroy()
+            row_widgets.clear()
+            installed = get_installed_package_versions()
+            for idx, (dist_name, _, _) in enumerate(CORE_REQUIREMENTS):
+                r = ctk.CTkFrame(scroll_list, fg_color=("#F1F5F9", "#0F172A") if idx % 2 == 0 else "transparent", height=30, corner_radius=6)
+                r.pack(fill="x", pady=1)
+                r.pack_propagate(False)
+                ctk.CTkLabel(r, text=dist_name, width=140, anchor="w", font=ctk.CTkFont(size=11, weight="bold"), text_color=SET_INK).pack(side="left", padx=(10, 4))
+                lbl_inst = ctk.CTkLabel(r, text=installed.get(dist_name, "Unknown"), width=95, anchor="w", font=ctk.CTkFont(size=11), text_color=SET_MUTED)
+                lbl_inst.pack(side="left", padx=4)
+                lbl_lat = ctk.CTkLabel(r, text="—", width=95, anchor="w", font=ctk.CTkFont(size=11), text_color=SET_MUTED)
+                lbl_lat.pack(side="left", padx=4)
+                lbl_st = ctk.CTkLabel(r, text="Ready", anchor="w", font=ctk.CTkFont(size=11), text_color=SET_MUTED)
+                lbl_st.pack(side="left", fill="x", expand=True, padx=4)
+                row_widgets[dist_name] = (lbl_inst, lbl_lat, lbl_st)
+
+        _populate_initial()
+
+        def on_check_deps():
+            btn_check.configure(state="disabled", text="Checking…")
+            lbl_status.configure(text="Checking latest package versions on PyPI...", text_color="#38BDF8")
+
+            def _worker():
+                results = check_requirements_updates()
+
+                def _ui():
+                    outdated_count = 0
+                    for item in results:
+                        name = item["name"]
+                        if name in row_widgets:
+                            lbl_inst, lbl_lat, lbl_st = row_widgets[name]
+                            lbl_inst.configure(text=item["installed"])
+                            lbl_lat.configure(text=item["latest"])
+                            if item["outdated"]:
+                                outdated_count += 1
+                                lbl_st.configure(text="⬆ Update Available", text_color="#F59E0B")
+                            elif item["latest"] in ("Error", "Offline"):
+                                lbl_st.configure(text="⚠ Check Failed", text_color="#EF4444")
+                            else:
+                                lbl_st.configure(text="✓ Up-to-date", text_color="#10B981")
+                    if outdated_count > 0:
+                        lbl_status.configure(
+                            text=f"{outdated_count} update(s) available! Click 'Update All Requirements' to upgrade.",
+                            text_color="#F59E0B",
+                        )
+                    else:
+                        lbl_status.configure(text="All checked requirements are up-to-date!", text_color="#10B981")
+                    btn_check.configure(state="normal", text="🔍 Check Updates")
+
+                self.after(0, _ui)
+
+            import threading
+            threading.Thread(target=_worker, daemon=True).start()
+
+        def on_update_all_deps():
+            btn_check.configure(state="disabled")
+            btn_update_all.configure(state="disabled", text="Updating…")
+            lbl_status.configure(text="Updating requirements... Please wait (may take 30-90 seconds).", text_color="#38BDF8")
+
+            def _prog(msg: str):
+                self.after(0, lambda m=msg: lbl_status.configure(text=m, text_color="#38BDF8"))
+
+            def _worker():
+                ok, msg = update_all_requirements(on_progress=_prog)
+
+                def _ui():
+                    _populate_initial()
+                    btn_check.configure(state="normal")
+                    btn_update_all.configure(state="normal", text="⚡ Update All Requirements")
+                    lbl_status.configure(text=msg, text_color="#10B981" if ok else "#EF4444")
+                    if ok:
+                        messagebox.showinfo("Requirements Updated", msg, parent=self)
+                    else:
+                        messagebox.showwarning("Update Notice", msg, parent=self)
+
+                self.after(0, _ui)
+
+            import threading
+            threading.Thread(target=_worker, daemon=True).start()
+
+        btn_check.configure(command=on_check_deps)
+        btn_update_all.configure(command=on_update_all_deps)
 
     def _build_about_tab(self) -> None:
         page = ctk.CTkFrame(self.content_area, fg_color="transparent")
@@ -990,6 +1151,6 @@ class SettingsDialog(ctk.CTkToplevel):
             threading.Thread(target=_eng, daemon=True).start()
 
         import webbrowser
-        ctk.CTkButton(b_row, text="🔄 Check for App Updates", height=32, fg_color="#2563EB", hover_color="#1D4ED8", font=ctk.CTkFont(size=11, weight="bold"), command=on_check_update).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ctk.CTkButton(b_row, text="🌐 GitHub Releases", height=32, fg_color="#0284C7", hover_color="#0369A1", font=ctk.CTkFont(size=11, weight="bold"), command=lambda: webbrowser.open("https://github.com/junaidali123ik2018/DeepX-Vision-Downloader/releases")).pack(side="left", padx=(0, 6))
-        ctk.CTkButton(b_row, text="⚡ Update yt-dlp", height=32, fg_color="#334155", hover_color="#475569", font=ctk.CTkFont(size=11), command=on_update_engine).pack(side="right")
+        ctk.CTkButton(b_row, text="Check for App Updates", height=32, fg_color="#2563EB", hover_color="#1D4ED8", font=ctk.CTkFont(size=11, weight="bold"), command=on_check_update).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ctk.CTkButton(b_row, text="GitHub Releases", height=32, fg_color="#0284C7", hover_color="#0369A1", font=ctk.CTkFont(size=11, weight="bold"), command=lambda: webbrowser.open("https://github.com/junaidali123ik2018/DeepX-Vision-Downloader/releases")).pack(side="left", padx=(0, 6))
+        ctk.CTkButton(b_row, text="Update yt-dlp", height=32, fg_color="#334155", hover_color="#475569", font=ctk.CTkFont(size=11), command=on_update_engine).pack(side="right")

@@ -1,5 +1,13 @@
 import ctypes
+import os
 import sys
+from pathlib import Path
+
+# Load live-updated pure-Python packages (e.g., yt-dlp) if present in LocalAppData
+_live_pkgs = Path(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")) / "DeepX Vision Downloader" / "live_packages"
+if _live_pkgs.is_dir() and str(_live_pkgs) not in sys.path:
+    sys.path.insert(0, str(_live_pkgs))
+
 import customtkinter as ctk
 
 # Globally enforce "Segoe UI" font family across all CustomTkinter components

@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import os
 from pathlib import Path
@@ -188,7 +188,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.extension_page.grid(row=0, column=0, sticky="nsew")
         self.extension_page.grid_forget()
 
-        self.show_page("dashboard")
+        self.show_page("downloads")
         self._schedule_refresh()
 
         # Clipboard auto-detector
@@ -259,7 +259,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             except Exception:
                 ctk.CTkLabel(
                     self.sidebar,
-                    text="⚡ DeepX Vision",
+                    text="DeepX Vision",
                     corner_radius=8,
                     fg_color="#1E3A8A",
                     text_color="#F8FAFC",
@@ -270,7 +270,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         else:
             ctk.CTkLabel(
                 self.sidebar,
-                text="⚡ DeepX Vision",
+                text="DeepX Vision",
                 corner_radius=8,
                 fg_color="#1E3A8A",
                 text_color="#F8FAFC",
@@ -281,7 +281,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkLabel(
             self.sidebar,
-            text="👑 Pro Edition • by Junaid Ali",
+            text="Pro Edition • by Junaid Ali",
             text_color="#38BDF8",
             font=ctk.CTkFont(size=10, weight="bold"),
         ).pack(anchor="center", padx=10, pady=(0, 12))
@@ -395,7 +395,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         btn_side_update = ctk.CTkButton(
             self.sidebar,
-            text="🔄  Check Updates",
+            text="Check Updates",
             anchor="w",
             height=36,
             corner_radius=8,
@@ -421,14 +421,14 @@ class HQVideoDownloaderApp(ctk.CTk):
         protip_head.pack(fill="x", padx=8, pady=(8, 2))
         ctk.CTkLabel(
             protip_head,
-            text="👑  Pro Tip",
+            text="Tip",
             text_color="#F59E0B",
             font=ctk.CTkFont(size=11, weight="bold"),
         ).pack(side="left")
 
         ctk.CTkLabel(
             protip_card,
-            text="Enable Auto-save for 1-click downloads",
+            text="Enable auto-save to skip the save dialog",
             text_color="#93C5FD",
             font=ctk.CTkFont(size=10),
             wraplength=160,
@@ -447,10 +447,10 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.title_label = ctk.CTkLabel(left_box, text="General", text_color=INK, font=ctk.CTkFont(size=17, weight="bold"))
         self.title_label.pack(anchor="w")
 
-        self.slogan_label = ctk.CTkLabel(left_box, text="Download • Save • Convert • Enjoy Anywhere", text_color=MUTED, font=ctk.CTkFont(size=10))
+        self.slogan_label = ctk.CTkLabel(left_box, text="Professional Media Downloader and Converter", text_color=MUTED, font=ctk.CTkFont(size=10))
         self.slogan_label.pack(anchor="w")
 
-        # Right: ≡, ⚙ Settings, 🔔, [JA] Junaid Ali ● Online
+        # Right: ≡, Settings, , [JA] Junaid Ali ● Online
         self.top_menu_btn = ctk.CTkButton(
             self.topbar,
             text="≡",
@@ -484,7 +484,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             self.topbar,
-            text="⚙ Settings",
+            text="Settings",
             width=92,
             height=34,
             corner_radius=6,
@@ -497,7 +497,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.btn_top_update = ctk.CTkButton(
             self.topbar,
-            text="⚡ Update",
+            text="Update",
             width=88,
             height=34,
             corner_radius=6,
@@ -527,7 +527,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         # Pro Status / Trial Badge Button
         self.pro_badge_btn = ctk.CTkButton(
             self.topbar,
-            text="👑 PRO",
+            text="PRO",
             height=32,
             corner_radius=16,
             font=ctk.CTkFont(size=11, weight="bold"),
@@ -554,7 +554,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.top_search_entry = ctk.CTkEntry(
             search_box,
             textvariable=self.top_search_var,
-            placeholder_text="Search downloads, paste links, or explore features...",
+            placeholder_text="Search downloads or paste a link...",
             height=36,
             corner_radius=18,
             border_width=1,
@@ -646,17 +646,17 @@ class HQVideoDownloaderApp(ctk.CTk):
         )
         hero.pack(fill="x", padx=16, pady=(0, 16))
 
-        # Heading: "Download Anything from the Web"
+        # Heading: "Download Media from the Web"
         heading_box = ctk.CTkFrame(hero, fg_color="transparent")
         heading_box.pack(anchor="w", padx=20, pady=(18, 4))
         ctk.CTkLabel(heading_box, text="Download ", text_color=INK, font=ctk.CTkFont(size=22, weight="bold")).pack(side="left")
-        ctk.CTkLabel(heading_box, text="Anything ", text_color=BLUE, font=ctk.CTkFont(size=22, weight="bold")).pack(side="left")
+        ctk.CTkLabel(heading_box, text="Media ", text_color=BLUE, font=ctk.CTkFont(size=22, weight="bold")).pack(side="left")
         ctk.CTkLabel(heading_box, text="from the Web", text_color=INK, font=ctk.CTkFont(size=22, weight="bold")).pack(side="left")
 
         # Subtitle
         ctk.CTkLabel(
             hero,
-            text="Paste any video, playlist, image, or audio link from YouTube, TikTok, Instagram, X and 1000+ sites.",
+            text="Paste a video, playlist, image, or audio URL from YouTube, TikTok, Instagram, X, and 1,000+ supported sites.",
             text_color=MUTED,
             font=ctk.CTkFont(size=12),
         ).pack(anchor="w", padx=20, pady=(0, 14))
@@ -671,7 +671,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.dash_url_entry = ctk.CTkEntry(
             input_card,
             textvariable=self.dash_url_var,
-            placeholder_text="Paste any video, playlist, or image link here...",
+            placeholder_text="Paste a video, playlist, or image URL...",
             height=38,
             border_width=0,
             fg_color="transparent",
@@ -681,13 +681,13 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.dash_url_entry.pack(side="left", fill="x", expand=True, padx=4)
         self.dash_url_entry.bind("<Return>", lambda _: self._on_dash_download())
 
-        # Paste split button (📋 Paste ⌄)
+        # Paste split button (Paste )
         paste_grp = ctk.CTkFrame(input_card, fg_color="transparent")
         paste_grp.pack(side="left", padx=(2, 4))
 
         ctk.CTkButton(
             paste_grp,
-            text="📋 Paste",
+            text="Paste",
             width=68,
             height=32,
             corner_radius=6,
@@ -747,7 +747,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         # Download Now Button
         ctk.CTkButton(
             input_card,
-            text="⚡ Download Now",
+            text="Download",
             width=125,
             height=32,
             corner_radius=6,
@@ -764,7 +764,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_bar,
-            text="☷ Batch URLs",
+            text="Batch URLs",
             width=105,
             height=26,
             corner_radius=6,
@@ -786,7 +786,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_bar,
-            text="⚙ Settings",
+            text="Settings",
             width=78,
             height=26,
             corner_radius=6,
@@ -799,7 +799,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_bar,
-            text="📁 Browse",
+            text="Browse",
             width=70,
             height=26,
             corner_radius=6,
@@ -1054,13 +1054,13 @@ class HQVideoDownloaderApp(ctk.CTk):
         menu = Menu(self, tearoff=False)
         if record.saved_filepath and Path(record.saved_filepath).is_file():
             menu.add_command(label="▶ Open File", command=lambda: os.startfile(record.saved_filepath))
-            menu.add_command(label="📁 Open Folder", command=lambda: os.system(f'explorer /select,"{Path(record.saved_filepath).resolve()}"'))
+            menu.add_command(label="Open Folder", command=lambda: os.system(f'explorer /select,"{Path(record.saved_filepath).resolve()}"'))
         elif record.saved_filepath and Path(record.saved_filepath).parent.is_dir():
-            menu.add_command(label="📁 Open Folder", command=lambda: os.startfile(str(Path(record.saved_filepath).parent)))
+            menu.add_command(label="Open Folder", command=lambda: os.startfile(str(Path(record.saved_filepath).parent)))
         if record.url:
-            menu.add_command(label="📋 Copy Link", command=lambda: self._copy_to_clipboard(record.url))
+            menu.add_command(label="Copy Link", command=lambda: self._copy_to_clipboard(record.url))
         menu.add_separator()
-        menu.add_command(label="🗑 Remove from History", command=lambda: self._remove_history_record(record))
+        menu.add_command(label="Remove from History", command=lambda: self._remove_history_record(record))
         try:
             x = widget.winfo_rootx() + widget.winfo_width() - 30
             y = widget.winfo_rooty() + 20
@@ -1111,7 +1111,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.hero_url_entry = ctk.CTkEntry(
             input_card,
             textvariable=self.hero_url_var,
-            placeholder_text="Paste any video, playlist, or image link here...",
+            placeholder_text="Paste a video, playlist, or image URL...",
             height=36,
             border_width=0,
             fg_color="transparent",
@@ -1121,13 +1121,13 @@ class HQVideoDownloaderApp(ctk.CTk):
         self.hero_url_entry.pack(side="left", fill="x", expand=True, padx=4)
         self.hero_url_entry.bind("<Return>", lambda _: self._on_hero_download())
 
-        # Paste split button (📋 Paste Link ⌄)
+        # Paste split button (Paste Link )
         paste_grp = ctk.CTkFrame(input_card, fg_color="transparent")
         paste_grp.pack(side="left", padx=(2, 4))
 
         ctk.CTkButton(
             paste_grp,
-            text="📋 Paste",
+            text="Paste",
             width=68,
             height=32,
             corner_radius=6,
@@ -1188,7 +1188,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         # Download Now Button
         ctk.CTkButton(
             input_card,
-            text="⚡ Download Now",
+            text="Download",
             width=120,
             height=32,
             corner_radius=6,
@@ -1205,7 +1205,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_bar,
-            text="☷ Batch URLs",
+            text="Batch URLs",
             width=100,
             height=26,
             corner_radius=6,
@@ -1227,7 +1227,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_bar,
-            text="📁 Browse",
+            text="Browse",
             width=70,
             height=26,
             corner_radius=6,
@@ -1240,7 +1240,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_bar,
-            text="⚙ Settings",
+            text="Settings",
             width=76,
             height=26,
             corner_radius=6,
@@ -1295,14 +1295,14 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkLabel(
             drawer_ctrls,
-            text="Tip: Batch URLs will be sequentially named and auto-placed in creator folders.",
+            text="Note: Batch downloads are numbered sequentially and organized into channel folders.",
             text_color=MUTED,
             font=ctk.CTkFont(size=11),
         ).pack(side="left")
 
         ctk.CTkButton(
             drawer_ctrls,
-            text="✕ Close",
+            text="Close",
             width=65,
             height=28,
             corner_radius=6,
@@ -1374,6 +1374,34 @@ class HQVideoDownloaderApp(ctk.CTk):
         )
         self.delete_all_button.pack(side="right")
 
+        self.resume_all_button = ctk.CTkButton(
+            tabs_bar,
+            text="Resume All",
+            width=88,
+            height=28,
+            corner_radius=6,
+            fg_color=("#ECFDF5", "#064E3B"),
+            hover_color=("#D1FAE5", "#065F46"),
+            text_color=("#059669", "#34D399"),
+            font=ctk.CTkFont(size=11, weight="bold"),
+            command=self._resume_all,
+        )
+        self.resume_all_button.pack(side="right", padx=(0, 6))
+
+        self.pause_all_button = ctk.CTkButton(
+            tabs_bar,
+            text="Pause All",
+            width=82,
+            height=28,
+            corner_radius=6,
+            fg_color=SECONDARY_BTN,
+            hover_color=SECONDARY_BTN_HOVER,
+            text_color=INK,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            command=self._pause_all,
+        )
+        self.pause_all_button.pack(side="right", padx=(0, 6))
+
         self.queue_label = ctk.CTkLabel(tabs_bar, text="", text_color=MUTED, font=ctk.CTkFont(size=12))
         self.queue_label.pack(side="right", padx=12)
 
@@ -1404,7 +1432,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.empty_state_text = ctk.CTkLabel(
             self.empty_state,
-            text="No download tasks yet.\nPaste any link in the bar above to start downloading!",
+            text="No downloads yet.\nPaste a URL in the field above to begin.",
             text_color=MUTED,
             font=ctk.CTkFont(size=12, weight="bold"),
             justify="center",
@@ -1550,7 +1578,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkLabel(
             header_row,
-            text="🖼 Image & Photo Downloader",
+            text="Image & Photo Downloader",
             font=ctk.CTkFont(size=17, weight="bold"),
             text_color=INK,
         ).pack(side="left")
@@ -1606,7 +1634,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             input_row,
-            text="📋 Paste",
+            text="Paste",
             width=80,
             height=38,
             corner_radius=8,
@@ -1619,7 +1647,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.img_analyze_btn = ctk.CTkButton(
             input_row,
-            text="🔍 Preview Media",
+            text="Preview Media",
             width=120,
             height=38,
             corner_radius=8,
@@ -1633,7 +1661,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.img_quick_btn = ctk.CTkButton(
             input_row,
-            text="⬇ Quick Download",
+            text="Quick Download",
             width=135,
             height=38,
             corner_radius=8,
@@ -1660,7 +1688,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             opts_row,
-            text="📂 Browse",
+            text="Browse",
             width=70,
             height=24,
             corner_radius=6,
@@ -1797,7 +1825,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             creator=creator,
             media_id=mid,
             platform=p,
-            on_duplicate_prompt=self.prompt_duplicate_confirmation_sync,
+            on_duplicate_prompt=None,
         )
         self.empty_state.pack_forget()
         self.tasks[task.id] = task
@@ -1857,7 +1885,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         if not images:
             warn_card = ctk.CTkFrame(self.img_main_scroll, fg_color=SURFACE, corner_radius=12, border_width=1, border_color=BORDER)
             warn_card.pack(fill="both", expand=True, padx=20, pady=30)
-            ctk.CTkLabel(warn_card, text="⚠️", font=ctk.CTkFont(size=36)).pack(pady=(30, 8))
+            ctk.CTkLabel(warn_card, text="️", font=ctk.CTkFont(size=36)).pack(pady=(30, 8))
             ctk.CTkLabel(warn_card, text="No Images Found", font=ctk.CTkFont(size=16, weight="bold"), text_color=INK).pack(pady=(0, 4))
             ctk.CTkLabel(warn_card, text="Could not find any photos or carousels at this link.\nIf it's a private Instagram post, make sure to log in via Authorization Settings.", font=ctk.CTkFont(size=12), text_color=MUTED, justify="center").pack(pady=(0, 24))
             return
@@ -1871,7 +1899,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkLabel(
             left_ctrl,
-            text=f"📷 Found {len(images)} Photo(s) / Slide(s)",
+            text=f"Found {len(images)} Photo(s) / Slide(s)",
             font=ctk.CTkFont(size=14, weight="bold"),
             text_color=INK,
         ).pack(side="left", padx=(0, 16))
@@ -1906,7 +1934,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             right_ctrl,
-            text=f"⬇ Download All ({len(images)})",
+            text=f"Download All ({len(images)})",
             height=32,
             corner_radius=6,
             fg_color=BLUE,
@@ -1981,7 +2009,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             ctk.CTkButton(
                 card,
-                text="⬇ Save",
+                text="Save",
                 height=26,
                 corner_radius=6,
                 font=ctk.CTkFont(size=10, weight="bold"),
@@ -2021,7 +2049,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             creator=creator,
             media_id=mid,
             platform=p,
-            on_duplicate_prompt=self.prompt_duplicate_confirmation_sync,
+            on_duplicate_prompt=None,
         )
         self.empty_state.pack_forget()
         self.tasks[task.id] = task
@@ -2062,7 +2090,7 @@ class HQVideoDownloaderApp(ctk.CTk):
                 creator=creator,
                 media_id=mid,
                 platform=p,
-                on_duplicate_prompt=self.prompt_duplicate_confirmation_sync,
+                on_duplicate_prompt=None,
             )
             self.empty_state.pack_forget()
             self.tasks[task.id] = task
@@ -2094,7 +2122,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             creator=creator,
             media_id=mid,
             platform=p,
-            on_duplicate_prompt=self.prompt_duplicate_confirmation_sync,
+            on_duplicate_prompt=None,
         )
         self.empty_state.pack_forget()
         self.tasks[task.id] = task
@@ -2191,7 +2219,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             file_actions_box,
-            text="📁 Add Folder",
+            text="Add Folder",
             width=105,
             height=34,
             corner_radius=8,
@@ -2250,12 +2278,12 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.conv_mode_seg = ctk.CTkSegmentedButton(
             mode_box,
-            values=["🎬 Video Formats", "🎵 Audio Formats"],
+            values=["Video Formats", "Audio Formats"],
             command=self._on_conv_mode_changed,
             height=32,
             font=ctk.CTkFont(size=12, weight="bold"),
         )
-        self.conv_mode_seg.set("🎬 Video Formats")
+        self.conv_mode_seg.set("Video Formats")
         self.conv_mode_seg.pack(side="left")
 
         # 3 Dropdowns Frame (Video Format, Audio Format, Resolution)
@@ -2346,7 +2374,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.conv_stop_btn = ctk.CTkButton(
             action_box,
-            text="⏹  Stop",
+            text="Stop",
             width=90,
             height=36,
             corner_radius=8,
@@ -2360,7 +2388,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.conv_open_btn = ctk.CTkButton(
             action_box,
-            text="📂 Open Output Folder",
+            text="Open Output Folder",
             width=160,
             height=36,
             corner_radius=8,
@@ -2403,12 +2431,12 @@ class HQVideoDownloaderApp(ctk.CTk):
             self.conv_res_menu.configure(state="disabled")
 
     def _on_video_fmt_selected(self, val: str) -> None:
-        self.conv_mode_seg.set("🎬 Video Formats")
-        self._on_conv_mode_changed("🎬 Video Formats")
+        self.conv_mode_seg.set("Video Formats")
+        self._on_conv_mode_changed("Video Formats")
 
     def _on_audio_fmt_selected(self, val: str) -> None:
-        self.conv_mode_seg.set("🎵 Audio Formats")
-        self._on_conv_mode_changed("🎵 Audio Formats")
+        self.conv_mode_seg.set("Audio Formats")
+        self._on_conv_mode_changed("Audio Formats")
 
     def _converter_browse_files(self) -> None:
         selected = filedialog.askopenfilenames(
@@ -2634,12 +2662,12 @@ class HQVideoDownloaderApp(ctk.CTk):
                     )
                     self._converter_output_file = out_path
                     success_count += 1
-                    self._converter_file_statuses[file_path] = "✓ Converted"
+                    self._converter_file_statuses[file_path] = "Converted"
 
                     def mark_done(fp=file_path):
                         lbl = self._converter_file_badge_labels.get(fp)
                         if lbl and lbl.winfo_exists():
-                            lbl.configure(text="✓ Converted", text_color="#10B981")
+                            lbl.configure(text="Converted", text_color="#10B981")
                     self.after(0, mark_done)
 
                 except InterruptedError:
@@ -2653,11 +2681,11 @@ class HQVideoDownloaderApp(ctk.CTk):
                     break
                 except Exception as exc:
                     err_count += 1
-                    self._converter_file_statuses[file_path] = "❌ Error"
+                    self._converter_file_statuses[file_path] = "Error"
                     def mark_err(fp=file_path):
                         lbl = self._converter_file_badge_labels.get(fp)
                         if lbl and lbl.winfo_exists():
-                            lbl.configure(text="❌ Error", text_color="#EF4444")
+                            lbl.configure(text="Error", text_color="#EF4444")
                     self.after(0, mark_err)
 
             def on_all_done():
@@ -2676,11 +2704,11 @@ class HQVideoDownloaderApp(ctk.CTk):
                     self.conv_progress.set(1.0)
                     if total_files == 1:
                         self.conv_status_label.configure(
-                            text=f"✓ Conversion completed! Saved as: {Path(self._converter_output_file).name}"
+                            text=f"Conversion completed! Saved as: {Path(self._converter_output_file).name}"
                         )
                     else:
                         self.conv_status_label.configure(
-                            text=f"✓ All {success_count} files converted successfully! Saved in downloads folder."
+                            text=f"All {success_count} files converted successfully! Saved in downloads folder."
                         )
                 else:
                     self.conv_status_label.configure(
@@ -2770,7 +2798,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.explore_btn = ctk.CTkButton(
             search_card,
-            text="Explore Channel 🔍",
+            text="Explore Channel",
             width=150,
             height=38,
             corner_radius=8,
@@ -2882,12 +2910,12 @@ class HQVideoDownloaderApp(ctk.CTk):
         )
         folder_card.grid(row=0, column=0, padx=8, pady=8, sticky="nsew")
 
-        # Card 1: "⚡ Shorts" Red Folder Card (if available)
+        # Card 1: "Shorts" Red Folder Card (if available)
         start_idx = 1
         if catalog.get("all_shorts_url"):
             shorts_card = FolderCard(
                 self.channel_results_frame,
-                title="⚡ Shorts",
+                title="Shorts",
                 subtitle="YouTube Shorts",
                 on_view=self._on_view_all_shorts,
                 on_download=self._on_download_all_shorts,
@@ -2944,8 +2972,8 @@ class HQVideoDownloaderApp(ctk.CTk):
         badges_box = ctk.CTkFrame(self.channel_stats_bar, fg_color="transparent")
         badges_box.pack(side="left", padx=24)
 
-        ctk.CTkLabel(badges_box, text=f"📁 Playlists: {total_pls}", font=ctk.CTkFont(size=12, weight="bold"), text_color=BLUE).pack(side="left", padx=10)
-        est_vids = f"🎬 Videos: {catalog.get('estimated_videos')}" if catalog.get('estimated_videos') else "🎬 Full Catalog"
+        ctk.CTkLabel(badges_box, text=f"Playlists: {total_pls}", font=ctk.CTkFont(size=12, weight="bold"), text_color=BLUE).pack(side="left", padx=10)
+        est_vids = f"Videos: {catalog.get('estimated_videos')}" if catalog.get('estimated_videos') else "Full Catalog"
         ctk.CTkLabel(badges_box, text=est_vids, font=ctk.CTkFont(size=12, weight="bold"), text_color=MUTED).pack(side="left", padx=10)
 
         # Right actions & quality selector
@@ -2958,7 +2986,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             right_box,
-            text="Download All Playlists ⬇",
+            text="Download All Playlists",
             height=32,
             corner_radius=8,
             fg_color=BLUE,
@@ -2994,54 +3022,15 @@ class HQVideoDownloaderApp(ctk.CTk):
         elif getattr(self, "_current_ig_catalog", None):
             creator = self._current_ig_catalog.get("handle") or self._current_ig_catalog.get("channel_title") or ""
 
-        # Check for duplicates in history and on disk
-        duplicates = []
+        # Auto-allow re-downloading duplicates with (1), (2), etc. without showing confirmation dialog
+        items_to_queue: list[tuple[dict, bool]] = []
         for it in items:
             u = it.get("url") or it.get("webpage_url") or it.get("original_url") or ""
             if not u:
                 continue
             title = it.get("title", "")
             rec = history_store.find_duplicate(url=u, creator=creator, title=title, check_disk=True)
-            if rec:
-                duplicates.append((it, rec))
-
-        items_to_queue: list[tuple[dict, bool]] = []
-        if duplicates:
-            dup_dicts = []
-            for it, rec in duplicates:
-                u_item = it.get("url") or it.get("webpage_url") or it.get("original_url") or ""
-                dup_dicts.append({
-                    "url": u_item,
-                    "title": rec.title or it.get("title", "Untitled"),
-                    "creator": rec.creator or creator or "Unknown",
-                    "filepath": rec.saved_filepath,
-                })
-
-            decision_result = ["skip", []]
-            def on_decision(dec, sel):
-                decision_result[0] = dec
-                decision_result[1] = sel
-
-            dialog = BatchDuplicateDialog(self, dup_dicts, on_decision)
-            self.wait_window(dialog)
-            dec, sel = decision_result[0], decision_result[1]
-
-            dup_urls_map = {it.get("url") or it.get("webpage_url") or it.get("original_url"): True for it, _ in duplicates}
-            selected_urls = {d["url"] for d in sel} if dec == "download_selected" else set()
-            for it in items:
-                u_it = it.get("url") or it.get("webpage_url") or it.get("original_url")
-                if u_it in dup_urls_map:
-                    if dec == "download_all" or (dec == "download_selected" and u_it in selected_urls):
-                        items_to_queue.append((it, True))
-                else:
-                    items_to_queue.append((it, False))
-        else:
-            for it in items:
-                items_to_queue.append((it, False))
-
-        if not items_to_queue:
-            messagebox.showinfo("No Downloads Queued", "All duplicate videos were skipped.")
-            return
+            items_to_queue.append((it, bool(rec)))
 
         license_mgr.record_downloads(len(items_to_queue))
         self._update_pro_badge_ui()
@@ -3071,7 +3060,7 @@ class HQVideoDownloaderApp(ctk.CTk):
                 media_id=mid,
                 platform=p,
                 is_duplicate_copy=is_dup,
-                on_duplicate_prompt=self.prompt_duplicate_confirmation_sync,
+                on_duplicate_prompt=None,
             )
             self.tasks[task.id] = task
             item_widget = DownloadItem(
@@ -3165,7 +3154,7 @@ class HQVideoDownloaderApp(ctk.CTk):
                         return
                     VideoGridModal(
                         self,
-                        title=f"⚡ Shorts - {self._current_catalog['channel_title']}",
+                        title=f"Shorts - {self._current_catalog['channel_title']}",
                         videos=shorts_entries,
                         on_download_selected=lambda chosen: (
                             self._queue_batch_with_numbering(chosen, self.channel_hub_quality_var.get()),
@@ -3373,7 +3362,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.tiktok_explore_btn = ctk.CTkButton(
             search_card,
-            text="Explore TikTok 🔍",
+            text="Explore Profile",
             width=150,
             height=38,
             corner_radius=8,
@@ -3515,7 +3504,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         badges_box = ctk.CTkFrame(self.tiktok_stats_bar, fg_color="transparent")
         badges_box.pack(side="left", padx=24)
 
-        est_vids = f"🎬 {catalog.get('estimated_videos')} Videos" if catalog.get('estimated_videos') else "🎬 Full Profile"
+        est_vids = f"{catalog.get('estimated_videos')} Videos" if catalog.get('estimated_videos') else "Full Profile"
         ctk.CTkLabel(badges_box, text=est_vids, font=ctk.CTkFont(size=12, weight="bold"), text_color=BLUE).pack(side="left", padx=10)
 
         # Right actions
@@ -3528,7 +3517,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             right_box,
-            text="Download All Videos ⬇",
+            text="Download All Videos",
             height=32,
             corner_radius=8,
             fg_color=BLUE,
@@ -3877,7 +3866,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             ctk.CTkButton(
                 btn_row,
-                text="🌐 Open in Built-in Browser",
+                text="Open in Built-in Browser",
                 font=ctk.CTkFont(size=13, weight="bold"),
                 fg_color=BLUE,
                 hover_color=BLUE_HOVER,
@@ -3889,7 +3878,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             ctk.CTkButton(
                 btn_row,
-                text="🔑 Authorize Account",
+                text="Authorize Account",
                 font=ctk.CTkFont(size=13, weight="bold"),
                 fg_color=SECONDARY_BTN,
                 hover_color=SECONDARY_BTN_HOVER,
@@ -3902,7 +3891,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             ctk.CTkLabel(
                 auth_card,
-                text="💡 Tip: You can also paste direct Instagram Reel or Post links (e.g. instagram.com/reel/...) above to preview and download them immediately!",
+                text="Tip: You can also paste direct Instagram Reel or Post links (e.g. instagram.com/reel/...) above to preview and download them immediately!",
                 font=ctk.CTkFont(size=11),
                 text_color=MUTED,
             ).pack(pady=(0, 24))
@@ -3925,7 +3914,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             total_display = total_acc if total_acc else "entire profile"
             ctk.CTkLabel(
                 b_left,
-                text=f"⚠️ Showing {len(posts)} of {total_display} posts (Instagram Guest Mode)",
+                text=f"Showing {len(posts)} of {total_display} posts (Instagram Guest Mode)",
                 font=ctk.CTkFont(size=12, weight="bold"),
                 text_color="#D97706",
                 anchor="w",
@@ -3944,7 +3933,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             ctk.CTkButton(
                 b_right,
-                text="🌐 Log In to Instagram",
+                text="Log In to Instagram",
                 height=30,
                 corner_radius=6,
                 fg_color=BLUE,
@@ -4008,9 +3997,9 @@ class HQVideoDownloaderApp(ctk.CTk):
         badges_box.pack(side="left", padx=20)
 
         if total_acc:
-            avail_text = f"📷 Available: {len(posts)} of {total_acc} Posts"
+            avail_text = f"Available: {len(posts)} of {total_acc} Posts"
         else:
-            avail_text = f"📷 Available Posts: {len(posts)}"
+            avail_text = f"Available Posts: {len(posts)}"
         ctk.CTkLabel(badges_box, text=avail_text, font=ctk.CTkFont(size=12, weight="bold"), text_color=BLUE).pack(side="left", padx=8)
 
         # Right action
@@ -4019,7 +4008,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             right_box,
-            text="Download All Posts ⬇",
+            text="Download All Posts",
             height=32,
             corner_radius=8,
             fg_color=BLUE,
@@ -4108,7 +4097,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             search_card,
-            text="Explore Profile 🔍",
+            text="Explore Profile",
             width=140,
             height=38,
             corner_radius=8,
@@ -4120,7 +4109,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             search_card,
-            text="Open in Browser 🌐",
+            text="Open in Browser",
             width=135,
             height=38,
             corner_radius=8,
@@ -4186,7 +4175,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkLabel(
             nav_bar,
-            text="🌐 Web Browser:",
+            text="Web Browser:",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color=BLUE,
         ).pack(side="left", padx=(14, 8), pady=8)
@@ -4208,7 +4197,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             nav_bar,
-            text="🌐 Open in Browser",
+            text="Open in Browser",
             width=135,
             height=34,
             corner_radius=6,
@@ -4221,7 +4210,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             nav_bar,
-            text="⬇ Quick Download",
+            text="Quick Download",
             width=135,
             height=34,
             corner_radius=6,
@@ -4499,7 +4488,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         # Header Title & Description
         ctk.CTkLabel(
             self.language_downloader_page,
-            text="🌐 Download by Language",
+            text="Download by Language",
             text_color=INK,
             font=ctk.CTkFont(size=22, weight="bold"),
         ).pack(anchor="w", padx=28, pady=(22, 2))
@@ -4544,7 +4533,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         btn_paste = ctk.CTkButton(
             url_card,
-            text="📋 Paste",
+            text="Paste",
             width=80,
             height=36,
             corner_radius=8,
@@ -4558,7 +4547,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         self.btn_inspect_lang = ctk.CTkButton(
             url_card,
-            text="🔍 Inspect Audio Tracks",
+            text="Inspect Audio Tracks",
             width=155,
             height=36,
             corner_radius=8,
@@ -4721,7 +4710,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         # 4. Big Start Download Button
         self.btn_start_lang_dl = ctk.CTkButton(
             self.language_downloader_page,
-            text="⬇   Start Download in Selected Language",
+            text="Start Download in Selected Language",
             height=44,
             corner_radius=8,
             fg_color=BLUE,
@@ -4736,6 +4725,30 @@ class HQVideoDownloaderApp(ctk.CTk):
         url = self.lang_url_var.get().strip()
         if not url:
             messagebox.showwarning("Enter URL", "Please enter or paste a valid video URL to inspect.")
+            return
+
+        if "tiktok.com" in url.lower() and "/shortdrama/" in url.lower():
+            self.lang_detect_label.configure(
+                text="TikTok Short Drama detected (Requires Browser)",
+                text_color="#F59E0B",
+            )
+            self.lang_info_title.configure(
+                text="Login-Protected Short Drama Episode",
+                text_color=INK,
+            )
+            self.lang_info_tracks.configure(
+                text="TikTok Short Drama streams require browser playback to unlock.\nPlease use the Built-in Browser to play and capture in 1-Click.",
+                text_color=MUTED,
+            )
+            resp = messagebox.askyesno(
+                "TikTok Short Drama Detected",
+                "This link is a TikTok Short Drama episode.\n\n"
+                "TikTok protects short drama episodes behind a login wall and dynamic browser stream.\n\n"
+                "Would you like to open it in the Built-in Browser to play and capture it in 1-Click?",
+                parent=self,
+            )
+            if resp:
+                self.open_in_app_browser(url)
             return
 
         self.btn_inspect_lang.configure(state="disabled", text="Inspecting…")
@@ -4791,13 +4804,13 @@ class HQVideoDownloaderApp(ctk.CTk):
                                 audio_tracks.append(f"{friendly} ({code}){tag}")
 
                     def _ui_success():
-                        self.btn_inspect_lang.configure(state="normal", text="🔍 Inspect Audio Tracks")
-                        self.lang_info_title.configure(text=f"🎬 {title}", text_color=INK)
+                        self.btn_inspect_lang.configure(state="normal", text="Inspect Audio Tracks")
+                        self.lang_info_title.configure(text=f"{title}", text_color=INK)
                         if len(audio_tracks) > 1:
                             new_vals = ["Default / Original"] + audio_tracks + ["All Languages (Multi-Track)"]
                             self.lang_menu.configure(values=new_vals)
                             self.lang_detect_label.configure(
-                                text=f"✓ Detected {len(audio_tracks)} audio languages on this video!",
+                                text=f"Detected {len(audio_tracks)} audio languages on this video!",
                                 text_color="#10B981",
                             )
                             self.lang_info_tracks.configure(
@@ -4817,7 +4830,7 @@ class HQVideoDownloaderApp(ctk.CTk):
                     self.after(0, _ui_success)
             except Exception as e:
                 def _ui_error(err=str(e)):
-                    self.btn_inspect_lang.configure(state="normal", text="🔍 Inspect Audio Tracks")
+                    self.btn_inspect_lang.configure(state="normal", text="Inspect Audio Tracks")
                     self.lang_detect_label.configure(text="Could not probe video tracks automatically.", text_color="#EF4444")
                     self.lang_info_title.configure(text="Video Inspection Notice", text_color=INK)
                     self.lang_info_tracks.configure(
@@ -4892,7 +4905,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             title_text = "More Platforms"
         elif page == "extension":
             active = self.extension_page
-            title_text = "🧩  Browser Extension"
+            title_text = "Browser Extension"
             self._refresh_extension_status()
         else:
             active = self.dashboard_page
@@ -4936,7 +4949,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         title_col.grid(row=0, column=1, sticky="w", pady=14)
         ctk.CTkLabel(
             title_col,
-            text="🧩  Browser Extension",
+            text="Browser Extension",
             font=ctk.CTkFont(size=18, weight="bold"),
             text_color=INK,
             anchor="w",
@@ -4954,7 +4967,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         btn_col.grid(row=0, column=2, padx=(0, 18), pady=14)
         ctk.CTkButton(
             btn_col,
-            text="📂  Open Folder",
+            text="Open Folder",
             height=34,
             corner_radius=8,
             font=ctk.CTkFont(size=12, weight="bold"),
@@ -4982,7 +4995,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         steps_frame.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
             steps_frame,
-            text="📋  Chrome / Edge Installation",
+            text="Chrome / Edge Installation",
             font=ctk.CTkFont(size=14, weight="bold"),
             text_color=INK,
             anchor="w",
@@ -5023,7 +5036,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         copy_row.grid(row=len(_steps) + 1, column=0, sticky="w", padx=14, pady=(4, 14))
         ctk.CTkButton(
             copy_row,
-            text="📋  Copy Path",
+            text="Copy Path",
             height=30, corner_radius=6,
             font=ctk.CTkFont(size=11),
             fg_color="#0F172A", hover_color="#1E293B",
@@ -5031,7 +5044,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         ).pack(side="left", padx=4)
         ctk.CTkButton(
             copy_row,
-            text="📦  Auto Install",
+            text="Auto Install",
             height=30, corner_radius=6,
             font=ctk.CTkFont(size=11),
             fg_color="#2563EB", hover_color="#1D4ED8",
@@ -5044,17 +5057,17 @@ class HQVideoDownloaderApp(ctk.CTk):
         feat_frame.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
             feat_frame,
-            text="✨  Extension Features",
+            text="Extension Features",
             font=ctk.CTkFont(size=14, weight="bold"),
             text_color=INK, anchor="w",
         ).grid(row=0, column=0, sticky="w", padx=18, pady=(14, 6))
         _features = [
-            ("🎬", "Floating download button on every video (YouTube, Instagram, TikTok, Facebook...)"),
-            ("⚡", "1-click download - instantly queued in DeepX without leaving the page"),
-            ("📄", "Detects HLS streams and direct file links automatically"),
-            ("🔑", "Passes browser cookies securely - no bot-detection errors"),
-            ("📊", "YouTube quality chooser: 4K, 1080p, 720p, audio-only"),
-            ("🛡", "Shadow DOM button - cannot conflict with site JS"),
+            ("🎬", "Download button overlaid on supported video players"),
+            ("⚡", "One-click download, queued directly in the application"),
+            ("📄", "Automatic detection of HLS streams and direct file links"),
+            ("🔑", "Secure browser session forwarding for authenticated content"),
+            ("📊", "Quality selection: 4K, 1080p, 720p, or audio only"),
+            ("🛡", "Isolated interface that does not interfere with page scripts"),
         ]
         for i, (icon, feat_text) in enumerate(_features):
             row_f = ctk.CTkFrame(feat_frame, fg_color="transparent")
@@ -5096,10 +5109,10 @@ class HQVideoDownloaderApp(ctk.CTk):
                 try:
                     if connected:
                         self._ext_status_dot.configure(text_color="#22C55E")
-                        self._ext_status_label.configure(text="✅  IPC bridge active - extension ready!")
+                        self._ext_status_label.configure(text="IPC bridge active - extension ready!")
                     else:
                         self._ext_status_dot.configure(text_color="#EF4444")
-                        self._ext_status_label.configure(text="⚠  IPC offline - make sure DeepX is running")
+                        self._ext_status_label.configure(text="IPC offline - make sure DeepX is running")
                 except Exception:
                     pass
             self.after(0, _ui)
@@ -5173,11 +5186,11 @@ class HQVideoDownloaderApp(ctk.CTk):
 
     def _show_paste_menu(self) -> None:
         menu = Menu(self, tearoff=False)
-        menu.add_command(label="📋 Paste URL from clipboard", command=self._paste_from_clipboard)
-        menu.add_command(label="🎵 Download as Audio (MP3)", command=lambda: self._paste_as_audio())
-        menu.add_command(label="🖼 Download as Image / Photo", command=lambda: self._paste_as_image())
-        menu.add_command(label="☷ Batch Download (Multiple URLs)", command=self._toggle_multi_urls)
-        menu.add_command(label="☰ Download Playlist / Channel", command=self._open_playlist_dialog)
+        menu.add_command(label="Paste URL from clipboard", command=self._paste_from_clipboard)
+        menu.add_command(label="Download as Audio (MP3)", command=lambda: self._paste_as_audio())
+        menu.add_command(label="Download as Image / Photo", command=lambda: self._paste_as_image())
+        menu.add_command(label="Batch Download (Multiple URLs)", command=self._toggle_multi_urls)
+        menu.add_command(label="Download Playlist / Channel", command=self._open_playlist_dialog)
         x = self.paste_menu_button.winfo_rootx()
         y = self.paste_menu_button.winfo_rooty() + self.paste_menu_button.winfo_height()
         try:
@@ -5226,18 +5239,18 @@ class HQVideoDownloaderApp(ctk.CTk):
 
     def _show_top_menu(self) -> None:
         menu = Menu(self, tearoff=False)
-        menu.add_command(label="🔑 Enter License Key...", command=self._open_license_dialog)
+        menu.add_command(label="Enter License Key...", command=self._open_license_dialog)
         menu.add_separator()
-        menu.add_command(label="🔄 Check for App Updates...", command=self._check_for_updates)
+        menu.add_command(label="Check for App Updates...", command=self._check_for_updates)
         menu.add_separator()
-        menu.add_command(label="⚙ Settings", command=self._open_settings_dialog)
-        menu.add_command(label="👤 Authorization (Log In)", command=lambda: self._open_settings_dialog("auth"))
+        menu.add_command(label="Settings", command=self._open_settings_dialog)
+        menu.add_command(label="Authorization (Log In)", command=lambda: self._open_settings_dialog("auth"))
         menu.add_separator()
         theme_menu = Menu(menu, tearoff=False)
-        theme_menu.add_command(label="🌙 Dark Mode", command=lambda: self._set_appearance_mode("Dark"))
-        theme_menu.add_command(label="☀️ Light Mode", command=lambda: self._set_appearance_mode("Light"))
-        theme_menu.add_command(label="💻 System Default", command=lambda: self._set_appearance_mode("System"))
-        menu.add_cascade(label="🎨 Theme (Dark / Light / System)", menu=theme_menu)
+        theme_menu.add_command(label="Dark Mode", command=lambda: self._set_appearance_mode("Dark"))
+        theme_menu.add_command(label="Light Mode", command=lambda: self._set_appearance_mode("Light"))
+        theme_menu.add_command(label="System Default", command=lambda: self._set_appearance_mode("System"))
+        menu.add_cascade(label="Theme (Dark / Light / System)", menu=theme_menu)
         menu.add_separator()
         menu.add_command(label="ℹ About DeepX Vision Downloader", command=lambda: self._open_settings_dialog("about"))
         try:
@@ -5253,9 +5266,9 @@ class HQVideoDownloaderApp(ctk.CTk):
         if license_mgr.is_pro():
             days = license_mgr.get_days_remaining()
             if days is None:
-                txt = "👑 PRO ACTIVATED"
+                txt = "PRO ACTIVATED"
             else:
-                txt = f"👑 PRO • {days}d left"
+                txt = f"PRO • {days}d left"
             self.pro_badge_btn.configure(
                 text=txt,
                 fg_color="#F59E0B",
@@ -5265,7 +5278,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         else:
             left = license_mgr.get_daily_trial_remaining()
             self.pro_badge_btn.configure(
-                text=f"⏳ Trial: {left}/5 left",
+                text=f"Trial: {left}/5 left",
                 fg_color=("#EFF6FF", "#1E3A8A"),
                 hover_color=("#DBEAFE", "#1D4ED8"),
                 text_color=("#1D4ED8", "#93C5FD"),
@@ -5345,7 +5358,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkLabel(
             self.clip_toast,
-            text="📋 Video link copied!",
+            text="Video link copied!",
             font=ctk.CTkFont(size=11, weight="bold"),
             text_color="#38BDF8",
         ).pack(side="left", padx=(12, 6), pady=6)
@@ -5366,7 +5379,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
         ctk.CTkButton(
             self.clip_toast,
-            text="⚡ Quick Download",
+            text="Quick Download",
             height=28,
             corner_radius=6,
             fg_color="#2563EB",
@@ -5533,7 +5546,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             if val == "All Videos":
                 mode_desc_lbl.configure(text="Downloads all uploaded videos from the channel or profile with sequential numbering.")
             elif val == "All Playlists":
-                mode_desc_lbl.configure(text="Fetches all creator playlists. Click ⌄ below each playlist to view and select videos.")
+                mode_desc_lbl.configure(text="Fetches all creator playlists. Click below each playlist to view and select videos.")
             else:
                 mode_desc_lbl.configure(text="Directly downloads all videos from a specific playlist URL with sequential numbering.")
 
@@ -5669,7 +5682,7 @@ class HQVideoDownloaderApp(ctk.CTk):
         ctk.CTkLabel(header, text=clean_channel, text_color=INK, font=ctk.CTkFont(size=18, weight="bold"), anchor="w").pack(fill="x")
         ctk.CTkLabel(
             header,
-            text=f"Found {len(playlists)} playlist(s). Check playlists to download, or click ⌄ on any playlist to view and uncheck specific videos.",
+            text=f"Found {len(playlists)} playlist(s). Check playlists to download, or click on any playlist to view and uncheck specific videos.",
             text_color=MUTED,
             font=ctk.CTkFont(size=12),
             anchor="w",
@@ -5886,7 +5899,7 @@ class HQVideoDownloaderApp(ctk.CTk):
                         threading.Thread(target=_load_v_thumb, daemon=True).start()
 
                     dur = f"  ({format_eta(vid['duration'])})" if vid.get("duration") else ""
-                    short_flag = "  [⚡ Short]" if is_v_short else ""
+                    short_flag = "  [Short]" if is_v_short else ""
                     clean_v_name = re.sub(r"^\d{1,4}[\.\s_-]+\s*", "", vid.get("title", ""))
                     v_title = ctk.CTkLabel(
                         v_row,
@@ -5900,11 +5913,11 @@ class HQVideoDownloaderApp(ctk.CTk):
             def toggle_accordion(btn, current_pl=pl, current_sub=sub_frame, state=toggle_state, current_id=pl_id):
                 if state["expanded"]:
                     current_sub.pack_forget()
-                    btn.configure(text="⌄ Videos")
+                    btn.configure(text="Videos")
                     state["expanded"] = False
                 else:
                     current_sub.pack(fill="x", padx=12, pady=(0, 10))
-                    btn.configure(text="⌃ Hide")
+                    btn.configure(text="Hide")
                     state["expanded"] = True
 
                     if not state["loaded"]:
@@ -5935,7 +5948,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             arrow_btn = ctk.CTkButton(
                 top_bar,
-                text="⌄ Videos",
+                text="Videos",
                 width=85,
                 height=26,
                 corner_radius=6,
@@ -6109,6 +6122,36 @@ class HQVideoDownloaderApp(ctk.CTk):
             messagebox.showwarning("No valid links", "Paste one or more public HTTP or HTTPS video URLs.")
             return False
 
+        if len(valid) == 1 and "tiktok.com" in valid[0].lower() and "/shortdrama/" in valid[0].lower():
+            target_drama_url = valid[0]
+            resp = messagebox.askyesnocancel(
+                "TikTok Short Drama Detected",
+                "This link is a TikTok Short Drama episode.\n\n"
+                "• Click [Yes] to open 'Short Drama Series Link Grabber' (Grabs all episode original links)\n"
+                "• Click [No] to watch and download in the Built-in Browser\n"
+                "• Click [Cancel] to abort",
+                parent=self,
+            )
+            if resp is True:
+                try:
+                    import subprocess
+                    exe_path = Path(sys.executable).parent / "TikTok_Drama_Link_Grabber.exe"
+                    if not exe_path.exists():
+                        exe_path = Path(__file__).resolve().parent.parent / "dist" / "TikTok_Drama_Link_Grabber.exe"
+                    if exe_path.exists():
+                        subprocess.Popen([str(exe_path)])
+                    else:
+                        py_script = Path(__file__).resolve().parent.parent / "tools" / "shortdrama_grabber.py"
+                        subprocess.Popen([sys.executable, str(py_script)])
+                except Exception:
+                    self.open_in_app_browser(target_drama_url)
+                return True
+            elif resp is False:
+                self.open_in_app_browser(target_drama_url)
+                return True
+            else:
+                return False
+
         if allow_playlist_dialog and len(valid) == 1 and is_playlist_or_channel(valid[0]):
             self._open_playlist_dialog(initial_url=valid[0])
             return True
@@ -6125,60 +6168,11 @@ class HQVideoDownloaderApp(ctk.CTk):
         selected_quality = "Image / Photo" if "Image" in format_choice else self.quality_var.get()
         base_dest = destination_override if (destination_override and os.path.isdir(destination_override)) else str(self.settings.resolved_download_folder())
 
-        # Check for duplicates in history
+        # Auto-allow re-downloading duplicates with (1), (2), etc. without showing confirmation dialog
         items_to_download: list[tuple[str, bool]] = []
-        duplicates: list[tuple[str, DownloadRecord]] = []
         for url in valid:
             record = history_store.find_duplicate(url=url, check_disk=True)
-            if record:
-                duplicates.append((url, record))
-
-        if len(valid) == 1 and len(duplicates) == 1:
-            dup_url, record = duplicates[0]
-            confirmed = self.prompt_duplicate_confirmation_sync(
-                record.title, record.creator, record.saved_filepath
-            )
-            if not confirmed:
-                messagebox.showinfo("Download Cancelled", "Download cancelled — video already exists.")
-                return False
-            items_to_download.append((dup_url, True))
-        elif duplicates:
-            dup_dicts = []
-            for u, r in duplicates:
-                dup_dicts.append({
-                    "url": u,
-                    "title": r.title or "Video",
-                    "creator": r.creator or "Unknown",
-                    "filepath": r.saved_filepath,
-                })
-            decision_result = ["skip", []]
-            def on_decision(dec, sel):
-                decision_result[0] = dec
-                decision_result[1] = sel
-
-            dialog = BatchDuplicateDialog(self, dup_dicts, on_decision)
-            self.wait_window(dialog)
-            dec, sel = decision_result[0], decision_result[1]
-
-            dup_urls_set = {u for u, _ in duplicates}
-            non_duplicates = [u for u in valid if u not in dup_urls_set]
-            for u in non_duplicates:
-                items_to_download.append((u, False))
-
-            if dec == "download_all":
-                for u, _ in duplicates:
-                    items_to_download.append((u, True))
-            elif dec == "download_selected":
-                selected_urls = {item["url"] for item in sel}
-                for u in selected_urls:
-                    items_to_download.append((u, True))
-        else:
-            for url in valid:
-                items_to_download.append((url, False))
-
-        if not items_to_download:
-            messagebox.showinfo("No Downloads Queued", "All duplicate videos were skipped.")
-            return True
+            items_to_download.append((url, bool(record)))
 
         license_mgr.record_downloads(len(items_to_download))
         self._update_pro_badge_ui()
@@ -6209,7 +6203,7 @@ class HQVideoDownloaderApp(ctk.CTk):
                 http_headers=http_headers or {},
                 referer=referer or "",
                 is_duplicate_copy=is_dup,
-                on_duplicate_prompt=self.prompt_duplicate_confirmation_sync,
+                on_duplicate_prompt=None,
             )
             self.tasks[task.id] = task
             item = DownloadItem(
@@ -6243,23 +6237,58 @@ class HQVideoDownloaderApp(ctk.CTk):
     def _resume(self, task: DownloadTask) -> None:
         self.manager.resume(task)
 
+    def _pause_all(self) -> None:
+        count = 0
+        for task in list(self.tasks.values()):
+            if task.status in {DownloadStatus.QUEUED, DownloadStatus.FETCHING_INFO, DownloadStatus.DOWNLOADING}:
+                self.manager.pause(task)
+                count += 1
+        if count > 0:
+            try:
+                from app.queue_store import save_pending_queue
+                save_pending_queue(list(self.tasks.values()))
+            except Exception:
+                pass
+            self._filter_task_list()
+
+    def _resume_all(self) -> None:
+        count = 0
+        for task in list(self.tasks.values()):
+            if task.status == DownloadStatus.PAUSED:
+                self.manager.resume(task)
+                count += 1
+            elif task.pause_event.is_set() and task.status in {
+                DownloadStatus.QUEUED,
+                DownloadStatus.FETCHING_INFO,
+                DownloadStatus.DOWNLOADING,
+            }:
+                task.pause_event.clear()
+                count += 1
+        if count > 0:
+            try:
+                from app.queue_store import save_pending_queue
+                save_pending_queue(list(self.tasks.values()))
+            except Exception:
+                pass
+            self._filter_task_list()
+
     def _retry(self, task: DownloadTask) -> None:
         self.manager.retry(task)
 
     def _show_task_menu(self, task: DownloadTask, x: int, y: int) -> None:
         menu = Menu(self, tearoff=False)
-        menu.add_command(label="📋 Copy Video Link", command=lambda: self._copy_task_url(task))
+        menu.add_command(label="Copy Video Link", command=lambda: self._copy_task_url(task))
         menu.add_separator()
         if task.status in {DownloadStatus.FAILED, DownloadStatus.CANCELLED}:
-            menu.add_command(label="🔄 Retry Download", command=lambda: self._retry(task))
+            menu.add_command(label="Retry Download", command=lambda: self._retry(task))
         elif task.status in {DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED}:
-            menu.add_command(label="⏸ Pause", command=lambda: self._pause(task))
+            menu.add_command(label="Pause", command=lambda: self._pause(task))
         elif task.status == DownloadStatus.PAUSED:
             menu.add_command(label="▶ Resume", command=lambda: self._resume(task))
         if task.status not in {DownloadStatus.COMPLETED, DownloadStatus.CANCELLED, DownloadStatus.FAILED}:
-            menu.add_command(label="✕ Cancel", command=lambda: self._cancel(task))
+            menu.add_command(label="Cancel", command=lambda: self._cancel(task))
         menu.add_separator()
-        menu.add_command(label="🗑 Delete", command=lambda: self._confirm_delete([task]))
+        menu.add_command(label="Delete", command=lambda: self._confirm_delete([task]))
         try:
             menu.tk_popup(x, y)
         finally:
@@ -6334,6 +6363,7 @@ class HQVideoDownloaderApp(ctk.CTk):
 
             if not self.tasks:
                 self.empty_state.pack(expand=True, pady=65)
+            self._filter_task_list()
             dialog.destroy()
 
         ctk.CTkButton(footer, text="Delete", width=80, fg_color=DANGER_TEXT, hover_color="#B91C1C", command=confirm).pack(side="right")
@@ -6430,34 +6460,41 @@ class HQVideoDownloaderApp(ctk.CTk):
         if not self.winfo_exists():
             return
         active = 0
+        just_finished = False
         for task_id, item in list(self.items.items()):
             item.refresh()
             t = self.tasks[task_id]
             if t.status in (DownloadStatus.DOWNLOADING, DownloadStatus.CONVERTING):
                 active += 1
-            elif t.status == DownloadStatus.COMPLETED:
-                if not getattr(t, "_telemetry_reported", False):
-                    t._telemetry_reported = True
-                    try:
-                        telemetry_service.report_download_event_async(
-                            machine_id=license_mgr.machine_id,
-                            url=t.url,
-                            bytes_downloaded=t.downloaded or t.total or 0,
-                        )
-                    except Exception:
-                        pass
-                if not getattr(t, "_completion_sound_played", False):
-                    t._completion_sound_played = True
-                    self._play_completion_sound()
+            elif t.status in (DownloadStatus.COMPLETED, DownloadStatus.FAILED, DownloadStatus.CANCELLED):
+                if not getattr(t, "_saved_final_state", False):
+                    t._saved_final_state = True
+                    just_finished = True
+                if t.status == DownloadStatus.COMPLETED:
+                    if not getattr(t, "_telemetry_reported", False):
+                        t._telemetry_reported = True
+                        try:
+                            telemetry_service.report_download_event_async(
+                                machine_id=license_mgr.machine_id,
+                                url=t.url,
+                                bytes_downloaded=t.downloaded or t.total or 0,
+                            )
+                        except Exception:
+                            pass
+                    if not getattr(t, "_completion_sound_played", False):
+                        t._completion_sound_played = True
+                        self._play_completion_sound()
+        if just_finished:
+            self._filter_task_list()
         total = len(self.tasks)
         if hasattr(self, "queue_label"):
             self.queue_label.configure(text=f"{active} active  •  {total} total" if total else "No downloads yet")
         if getattr(self, "_current_page", "") == "dashboard":
             self._refresh_dashboard_metrics()
 
-        # Persist pending downloads to disk for power outage / crash recovery
+        # Persist downloads (active, completed, failed) to disk until user removes them
         self._queue_save_counter = getattr(self, "_queue_save_counter", 0) + 1
-        if self._queue_save_counter % 7 == 0:
+        if just_finished or self._queue_save_counter % 7 == 0:
             try:
                 from app.queue_store import save_pending_queue
                 save_pending_queue(list(self.tasks.values()))
@@ -6494,10 +6531,21 @@ class HQVideoDownloaderApp(ctk.CTk):
                 if not url or t_id in self.tasks:
                     continue
 
+                saved_status = data.get("status", "")
+                if saved_status == DownloadStatus.COMPLETED.value:
+                    restored_status = DownloadStatus.COMPLETED
+                elif saved_status == DownloadStatus.FAILED.value:
+                    restored_status = DownloadStatus.FAILED
+                elif saved_status == DownloadStatus.CANCELLED.value:
+                    restored_status = DownloadStatus.CANCELLED
+                else:
+                    restored_status = DownloadStatus.PAUSED
+
                 task = DownloadTask(
                     url=url,
                     destination=data.get("destination") or str(self.settings.resolved_download_folder()),
                     quality=data.get("quality", "Best Quality"),
+                    audio_language=data.get("audio_language", "Default"),
                     speed_limit_bps=data.get("speed_limit_bps"),
                     numbering=data.get("numbering"),
                     cookies_source=data.get("cookies_source"),
@@ -6505,7 +6553,9 @@ class HQVideoDownloaderApp(ctk.CTk):
                     filename=data.get("filename", "Interrupted Download"),
                     thumbnail_url=data.get("thumbnail_url", ""),
                     thumbnail_path=data.get("thumbnail_path", ""),
-                    status=DownloadStatus.PAUSED,
+                    status=restored_status,
+                    error=data.get("error", ""),
+                    output_path=data.get("output_path", ""),
                     downloaded=data.get("downloaded", 0),
                     total=data.get("total"),
                     creator=data.get("creator", ""),
@@ -6553,7 +6603,7 @@ class HQVideoDownloaderApp(ctk.CTk):
             return
         self._device_suspended_shown = True
         msg = (
-            f"🚫 ACCESS SUSPENDED\n\n"
+            f"ACCESS SUSPENDED\n\n"
             f"This machine (Device ID: {license_mgr.machine_id}) has been suspended by the administrator.\n\n"
             f"Reason: {reason or 'Unauthorized access or license revocation'}\n\n"
             f"All downloads and features have been disabled on this computer.\n\n"
@@ -6579,6 +6629,11 @@ class HQVideoDownloaderApp(ctk.CTk):
             except Exception:
                 pass
         self.store.save(self.settings)
+        try:
+            from app.queue_store import save_pending_queue
+            save_pending_queue(list(self.tasks.values()))
+        except Exception:
+            pass
         if hasattr(self, "ipc_server") and self.ipc_server:
             try:
                 self.ipc_server.stop()

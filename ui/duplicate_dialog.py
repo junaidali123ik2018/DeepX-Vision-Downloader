@@ -43,7 +43,7 @@ class DuplicateConfirmationDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             header_row,
-            text="⚠️  Video Already Downloaded",
+            text="Video Already Downloaded",
             font=ctk.CTkFont(size=17, weight="bold"),
             text_color="#F8FAFC",
             anchor="w",
@@ -174,7 +174,7 @@ class BatchDuplicateDialog(ctk.CTkToplevel):
         # Header
         ctk.CTkLabel(
             card,
-            text=f"⚠️  {len(duplicate_items)} video(s) have already been downloaded",
+            text=f"{len(duplicate_items)} video(s) have already been downloaded",
             font=ctk.CTkFont(size=16, weight="bold"),
             text_color="#F8FAFC",
             anchor="w",

@@ -15,6 +15,7 @@ from app.path_manager import (
     extract_media_identity,
     get_creator_folder,
     get_next_duplicate_filename,
+    get_reserved_paths,
     reserve_path,
     release_path,
     sanitize_creator_name,
@@ -181,7 +182,7 @@ def download_tiktok_fallback(
     Uses direct CDN streams with resume, pause, cancel, and speed reporting.
     """
     clean_url = task.url.strip()
-    if "tiktok.com" not in clean_url and "douyin.com" not in clean_url:
+    if ("tiktok.com" not in clean_url and "douyin.com" not in clean_url) or ("/shortdrama/" in clean_url):
         return False
 
     with task.lock:
@@ -282,24 +283,11 @@ def download_tiktok_fallback(
         )
 
         if is_duplicate and not task.is_duplicate_copy:
-            if task.on_duplicate_prompt:
-                user_confirmed = task.on_duplicate_prompt(clean_title, task.creator, existing_path_str)
-                if not user_confirmed:
-                    with task.lock:
-                        task.status = DownloadStatus.CANCELLED
-                        task.error = "Download cancelled — video already exists."
-                        task.speed_bps = 0
-                    notify_fn(task)
-                    return True
-                else:
-                    task.is_duplicate_copy = True
-            else:
-                task.is_duplicate_copy = True
+            task.is_duplicate_copy = True
 
-        if task.is_duplicate_copy:
+        target_file = creator_folder / f"{clean_title}.{ext}"
+        if task.is_duplicate_copy or is_duplicate or target_file.exists() or str(target_file.resolve()) in get_reserved_paths():
             target_file = get_next_duplicate_filename(creator_folder, clean_title, f".{ext}")
-        else:
-            target_file = creator_folder / f"{clean_title}.{ext}"
 
         reserve_path(target_file)
         part_file = target_file.with_suffix(f".{ext}.part")

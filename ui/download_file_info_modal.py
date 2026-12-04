@@ -241,7 +241,7 @@ class DownloadFileInfoModal(ctk.CTkToplevel):
 
         start_btn = ctk.CTkButton(
             footer,
-            text="⬇  Start Download",
+            text="Start Download",
             width=140,
             height=36,
             corner_radius=8,

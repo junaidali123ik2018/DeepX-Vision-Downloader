@@ -241,10 +241,10 @@ class LicenseManager:
             tier_name = TIER_NAMES.get(self.license_data.tier, "Pro Edition")
             days = self.get_days_remaining()
             if days is None:
-                return f"👑 {tier_name} • Lifetime Active"
-            return f"👑 {tier_name} • {days} Days Remaining"
+                return f"{tier_name} • Lifetime Active"
+            return f"{tier_name} • {days} Days Remaining"
         remaining = self.get_daily_trial_remaining()
-        return f"⏳ Trial Mode • {remaining}/{DAILY_TRIAL_LIMIT} Downloads Left Today"
+        return f"Trial Mode • {remaining}/{DAILY_TRIAL_LIMIT} Downloads Left Today"
 
     def activate_key(self, key: str) -> tuple[bool, str]:
         """Activates a license key on the current machine."""

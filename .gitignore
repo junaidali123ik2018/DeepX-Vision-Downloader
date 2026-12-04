@@ -42,3 +42,8 @@ dist_owner/
 *.bak
 *.pre_ext.bak
 *.pre_extension.bak
+
+dist_owner/
+tools/generated_licenses.txt
+*.bak
+ui/*.bak

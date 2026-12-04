@@ -200,7 +200,7 @@ class DownloadItem(ctk.CTkFrame):
 
         if status == DownloadStatus.DOWNLOADING:
             remaining = (total - downloaded) / speed if total and speed else None
-            detail = f"{quality}  •  {format_bytes(downloaded)} / {format_bytes(total)}  •  {format_speed(speed)}  •  ⚡ Turbo 10x  •  {format_eta(remaining)} left"
+            detail = f"{quality}  •  {format_bytes(downloaded)} / {format_bytes(total)}  •  {format_speed(speed)}  •  Turbo 10x  •  {format_eta(remaining)} left"
             if not self._thumb_loaded:
                 self.icon.configure(text="↓", fg_color=BLUE_BG, text_color=BLUE_FG)
             self.button.configure(
@@ -240,7 +240,7 @@ class DownloadItem(ctk.CTkFrame):
             if not self._thumb_loaded:
                 self.icon.configure(text="✓", fg_color=DONE_BG, text_color=DONE_FG)
             self.button.configure(
-                text="📂 Open",
+                text="Open",
                 state="normal",
                 fg_color=FOLDER_BTN,
                 hover_color=FOLDER_BTN_HOVER,

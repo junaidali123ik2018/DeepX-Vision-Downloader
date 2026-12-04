@@ -1,15 +1,15 @@
 {
-  "version": "2.6.5",
-  "release_date": "2026-11-07",
-  "download_url": "https://github.com/junaidali123ik2018/DeepX-Vision-Downloader/releases/download/v2.6.5/DeepX_Vision_Downloader_Pro_Setup_v2.6.5.exe",
+  "version": "2.6.6",
+  "release_date": "2026-12-04",
+  "download_url": "https://github.com/junaidali123ik2018/DeepX-Vision-Downloader/releases/download/v2.6.6/DeepX_Vision_Downloader_Pro_Setup_v2.6.6.exe",
   "changelog": [
-    "2.6.5: New Dedicated 'Download by Language' Feature with Multi-Language Audio Track Selection",
-    "Dedicated Sidebar page for downloading videos in specific languages (Hindi, Urdu, English, Spanish, Arabic, etc.)",
-    "1-Click 'Inspect Audio Tracks' tool to auto-probe, detect, and list all available audio dubs on YouTube & Facebook videos",
-    "Lossless stream-copy FFmpeg muxing preserving 100% original uncompressed video resolution and studio-quality sound",
-    "High-speed HTTPS video & audio stream prioritization preventing HLS/m3u8 connection stalls",
-    "Multi-Track MKV support: Option to bundle all available languages into a single video file",
-    "Reverted standard download dialog to keep normal downloads fast and clutter-free"
+    "2.6.6: Updated Core Engines (yt-dlp 2026.11.23, imageio-ffmpeg 0.8.2, Pillow 13.0.0, pythonnet 3.2.1)",
+    "New Settings -> Updates & Deps tab for manual 1-click checking and updating of requirements",
+    "Added Pause All and Resume All controls in Downloads bar with full state persistence across restarts",
+    "Completed and Failed downloads now stay in the Finished list until manually deleted by the user",
+    "Removed duplicate download confirmation popups and enabled automatic (1), (2) filename numbering",
+    "Added TikTok Short Drama Link Grabber Pro with isolated Live Stream Sniffer",
+    "App now opens directly on General (Downloads) view with author branding on Splash Screen & Sidebar"
   ],
   "mandatory": false
 }

@@ -142,7 +142,7 @@ _active_ipc_port: int | None = None
 class BrowserBridge:
     """Exposed JS API bridge accessible inside webview as window.pywebview.api."""
 
-    def download_current(self, url: str | None = None) -> dict:
+    def download_current(self, url: str | None = None, title: str | None = None) -> dict:
         global _active_browser_window, _active_ipc_port
         target_url = url
         if not target_url and _active_browser_window:
@@ -156,6 +156,110 @@ class BrowserBridge:
             m = re.search(r"(?:v=|/shorts/|youtu\.be/)([a-zA-Z0-9_-]{11})", target_url)
             if m:
                 target_url = f"https://www.youtube.com/watch?v={m.group(1)}"
+
+        # Resolve TikTok Short Drama canonical post URL & real drama title
+        if target_url and "tiktok.com" in target_url.lower() and "/shortdrama/" in target_url.lower() and _active_browser_window:
+            try:
+                js_extract = """
+                (function() {
+                    let u = null;
+                    let t = null;
+                    let series = '';
+                    let ep = '';
+
+                    // 1. Title & Episode Number
+                    try {
+                        const h = document.querySelectorAll('h1, h2, [data-e2e="drama-title"], [class*="SeriesTitle"], [class*="DramaTitle"]');
+                        for (let i = 0; i < h.length; i++) {
+                            const txt = h[i].textContent.trim();
+                            if (txt && txt.length > 2 && !txt.includes('TikTok') && !txt.includes('Download') && !txt.includes('About') && !txt.includes('Comments')) {
+                                series = txt;
+                                break;
+                            }
+                        }
+                        const epNode = document.querySelector('[class*="active"][class*="episode"], [data-e2e="current-episode"]');
+                        if (epNode && epNode.textContent.trim()) {
+                            ep = epNode.textContent.trim();
+                        } else {
+                            const m = window.location.pathname.match(/\\/(\\d+)\\/?(?:[?#]|$)/);
+                            if (m) ep = 'Episode ' + m[1];
+                        }
+                        if (series && ep) t = series + ' - ' + ep;
+                        else if (series) t = series;
+                    } catch(e) {}
+
+                    // 2. Check sniffed media stream (last captured .mp4 or stream URL)
+                    try {
+                        if (window.__deepx_tt_last_stream) {
+                            u = window.__deepx_tt_last_stream;
+                        }
+                    } catch(e) {}
+
+                    // 3. Check active video element on page
+                    if (!u) {
+                        try {
+                            const vids = document.querySelectorAll('video');
+                            for (let i = 0; i < vids.length; i++) {
+                                const v = vids[i];
+                                const src = v.currentSrc || v.src;
+                                if (src && src.startsWith('http') && !src.includes('playback1.mp4') && !src.startsWith('blob:')) {
+                                    u = src;
+                                    break;
+                                }
+                            }
+                        } catch(e) {}
+                    }
+
+                    // 4. Check application/ld+json
+                    if (!u) {
+                        try {
+                            const s = document.querySelectorAll('script[type="application/ld+json"]');
+                            for (let i = 0; i < s.length; i++) {
+                                try {
+                                    const d = JSON.parse(s[i].textContent);
+                                    if (d && d['@id'] && d['@id'].includes('/video/')) { u = d['@id']; break; }
+                                } catch(e) {}
+                            }
+                        } catch(e) {}
+                    }
+
+                    // 5. Check React Fiber for canonical item ID
+                    if (!u) {
+                        try {
+                            const v = document.querySelector('video');
+                            if (v) {
+                                const fKey = Object.keys(v).find(k => k.startsWith('__reactFiber'));
+                                if (fKey && v[fKey]) {
+                                    let curr = v[fKey];
+                                    for (let i = 0; i < 20 && curr; i++) {
+                                        const p = curr.memoizedProps;
+                                        if (p) {
+                                            const itemId = p.id || p.itemId || p.item_id || p.itemInfo?.id;
+                                            if (itemId && typeof itemId === 'string' && /^\\d{15,22}$/.test(itemId)) {
+                                                const author = p.author?.uniqueId || p.author || 'video';
+                                                u = 'https://www.tiktok.com/@' + author + '/video/' + itemId;
+                                                break;
+                                            }
+                                        }
+                                        curr = curr.return;
+                                    }
+                                }
+                            }
+                        } catch(e) {}
+                    }
+
+                    return JSON.stringify({ url: u, title: t });
+                })()
+                """
+                res = _active_browser_window.evaluate_js(js_extract)
+                if res:
+                    data = json.loads(res) if isinstance(res, str) else res
+                    if data.get("url"):
+                        target_url = data["url"]
+                    if data.get("title") and not title:
+                        title = data["title"]
+            except Exception:
+                pass
 
         platform = detect_platform_from_url(target_url)
         cookie_file = get_cookie_file_path(platform)
@@ -191,7 +295,7 @@ class BrowserBridge:
                     "url": target_url,
                     "platform": platform,
                     "cookies_path": str(cookie_file) if cookie_file.exists() else "",
-                    "title": (_active_browser_window.title if _active_browser_window else "") or "",
+                    "title": title or (_active_browser_window.title if _active_browser_window else "") or "",
                 }
                 req = urllib.request.Request(
                     f"http://127.0.0.1:{p}/download",
@@ -347,6 +451,76 @@ def _build_injection_script() -> str:
             if (window.ytInitialPlayerResponse) parseYtData(window.ytInitialPlayerResponse);
         }
 
+        // TikTok Media Stream & Short Drama Episode Sniffer
+        if (window.location.hostname.includes('tiktok.com') && !window.__deepx_tt_hooked) {
+            window.__deepx_tt_hooked = true;
+            window.__deepx_tt_last_stream = null;
+            window.__deepx_tt_streams = [];
+            window.__deepx_tt_episodes = {};
+
+            function checkTtMediaUrl(u) {
+                if (!u || typeof u !== 'string') return;
+                if (u.includes('v16-webapp-prime') || u.includes('v19-webapp-prime') || u.includes('tiktokcdn.com') || u.includes('byteoversea.com') || (u.includes('video/tos/') && u.includes('.mp4')) || (u.includes('.mp4') && !u.includes('playback1.mp4'))) {
+                    window.__deepx_tt_last_stream = u;
+                    window.__deepx_tt_streams.push({ url: u, time: Date.now() });
+                }
+            }
+
+            const origFetch = window.fetch;
+            window.fetch = function(...args) {
+                try {
+                    const u = args[0]?.url || args[0];
+                    checkTtMediaUrl(u);
+                } catch(e) {}
+                const res = Reflect.apply(origFetch, this, args);
+                try {
+                    const u = args[0]?.url || args[0];
+                    if (typeof u === 'string' && (u.includes('/api/drama/') || u.includes('/api/shortdrama/') || u.includes('/api/item/'))) {
+                        res.then(r => r.clone().json()).then(d => {
+                            try {
+                                const list = d?.itemList || d?.itemStructList || d?.episodeList || [];
+                                for (let it of list) {
+                                    const epNum = it.episodeNumber || it.episode_num || it.ep;
+                                    const id = it.id || it.itemId || it.item_id;
+                                    const play = it.video?.playAddr || it.video?.downloadAddr;
+                                    const author = it.author?.uniqueId || it.author?.nickname || 'video';
+                                    if (epNum) {
+                                        window.__deepx_tt_episodes[epNum] = {
+                                            num: epNum,
+                                            id: id,
+                                            canonical: id ? `https://www.tiktok.com/@${author}/video/${id}` : null,
+                                            playAddr: play,
+                                            title: it.desc || `Episode ${epNum}`
+                                        };
+                                    }
+                                }
+                            } catch(e) {}
+                        }).catch(() => {});
+                    }
+                } catch(e) {}
+                return res;
+            };
+
+            const origOpen = XMLHttpRequest.prototype.open;
+            XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+                try {
+                    checkTtMediaUrl(url);
+                } catch(e) {}
+                return Reflect.apply(origOpen, this, [method, url, ...rest]);
+            };
+
+            // Video element listener
+            document.addEventListener('playing', function(e) {
+                if (e.target && e.target.tagName === 'VIDEO') {
+                    const v = e.target;
+                    const src = v.currentSrc || v.src;
+                    if (src && src.startsWith('http') && !src.includes('playback1.mp4') && !src.startsWith('blob:')) {
+                        window.__deepx_tt_last_stream = src;
+                    }
+                }
+            }, true);
+        }
+
         function injectUI() {
             // 0. Inject Global Styles for Card Buttons
             if (!document.getElementById('deepx-card-styles')) {
@@ -449,7 +623,7 @@ def _build_injection_script() -> str:
             }
 
             // Return to Downloader Button
-            const btnReturn = makeBtn('⬅ Back to Downloader', 'Close browser and return to DeepX Vision Downloader', () => {
+            const btnReturn = makeBtn('Back to Downloader', 'Close browser and return to DeepX Vision Downloader', () => {
                 if (window.pywebview && window.pywebview.api && window.pywebview.api.close_browser) {
                     window.pywebview.api.close_browser();
                 } else if (window.pywebview && window.pywebview.api && window.pywebview.api.focus_main) {
@@ -518,15 +692,122 @@ def _build_injection_script() -> str:
                 bar.appendChild(chip);
             }
 
+            // Helper to resolve real video URL and series title
+            function resolveWebViewVideoInfo() {
+                let cleanUrl = window.location.href;
+                let cleanTitle = document.title || 'Video';
+                if (window.location.hostname.includes('tiktok.com') && (cleanUrl.includes('/shortdrama/') || window.location.pathname.includes('/shortdrama/'))) {
+                    let series = '';
+                    let ep = '';
+                    let currentEpNum = null;
+                    try {
+                        const h = document.querySelectorAll('h1, h2, [data-e2e="drama-title"], [class*="SeriesTitle"], [class*="DramaTitle"]');
+                        for (let i = 0; i < h.length; i++) {
+                            const txt = h[i].textContent.trim();
+                            if (txt && txt.length > 2 && !txt.includes('TikTok') && !txt.includes('Download') && !txt.includes('About') && !txt.includes('Comments')) {
+                                series = txt;
+                                break;
+                            }
+                        }
+                        const epNode = document.querySelector('[class*="active"][class*="episode"], [data-e2e="current-episode"]');
+                        if (epNode && epNode.textContent.trim()) {
+                            ep = epNode.textContent.trim();
+                            const numM = ep.match(/\\d+/);
+                            if (numM) currentEpNum = parseInt(numM[0]);
+                        } else {
+                            const m = window.location.pathname.match(/\\/(\\d+)\\/?(?:[?#]|$)/);
+                            if (m) {
+                                ep = 'Episode ' + m[1];
+                                currentEpNum = parseInt(m[1]);
+                            }
+                        }
+                        if (series && ep) cleanTitle = series + ' - ' + ep;
+                        else if (series) cleanTitle = series;
+                    } catch(e) {}
+
+                    let foundReal = null;
+
+                    // 1. Check sniffed media stream (last captured .mp4 or stream URL)
+                    if (window.__deepx_tt_last_stream) {
+                        foundReal = window.__deepx_tt_last_stream;
+                    }
+
+                    // 2. Check active playing video tag
+                    if (!foundReal) {
+                        try {
+                            const vids = document.querySelectorAll('video');
+                            for (let i = 0; i < vids.length; i++) {
+                                const v = vids[i];
+                                const src = v.currentSrc || v.src;
+                                if (src && src.startsWith('http') && !src.includes('playback1.mp4') && !src.startsWith('blob:')) {
+                                    foundReal = src;
+                                    break;
+                                }
+                            }
+                        } catch(e) {}
+                    }
+
+                    // 3. Check parsed episode list from API
+                    if (!foundReal && currentEpNum && window.__deepx_tt_episodes && window.__deepx_tt_episodes[currentEpNum]) {
+                        const epData = window.__deepx_tt_episodes[currentEpNum];
+                        foundReal = epData.canonical || epData.playAddr;
+                    }
+
+                    // 4. Check application/ld+json
+                    if (!foundReal) {
+                        try {
+                            const s = document.querySelectorAll('script[type="application/ld+json"]');
+                            for (let i = 0; i < s.length; i++) {
+                                try {
+                                    const d = JSON.parse(s[i].textContent);
+                                    if (d && d['@id'] && d['@id'].includes('/video/')) { foundReal = d['@id']; break; }
+                                } catch(e) {}
+                            }
+                        } catch(e) {}
+                    }
+
+                    // 5. Check React Fiber for canonical item ID
+                    if (!foundReal) {
+                        try {
+                            const v = document.querySelector('video');
+                            if (v) {
+                                const fKey = Object.keys(v).find(k => k.startsWith('__reactFiber'));
+                                if (fKey && v[fKey]) {
+                                    let curr = v[fKey];
+                                    for (let i = 0; i < 20 && curr; i++) {
+                                        const p = curr.memoizedProps;
+                                        if (p) {
+                                            const itemId = p.id || p.itemId || p.item_id || p.itemInfo?.id;
+                                            if (itemId && typeof itemId === 'string' && /^\\d{15,22}$/.test(itemId)) {
+                                                const author = p.author?.uniqueId || p.author || 'video';
+                                                foundReal = 'https://www.tiktok.com/@' + author + '/video/' + itemId;
+                                                break;
+                                            }
+                                        }
+                                        curr = curr.return;
+                                    }
+                                }
+                            }
+                        } catch(e) {}
+                    }
+
+                    if (foundReal) {
+                        cleanUrl = foundReal;
+                    }
+                }
+                return { url: cleanUrl, title: cleanTitle };
+            }
+
             // Top Bar Download Button
-            const dlBtn = makeBtn('⬇ Download Video', 'Send current video to DeepX Vision Downloader', () => {
-                dlBtn.textContent = '✓ Sent to Downloader!';
+            const dlBtn = makeBtn('Download Video', 'Send current video to DeepX Vision Downloader', () => {
+                dlBtn.textContent = 'Sent to Downloader!';
                 dlBtn.style.backgroundColor = '#10B981';
                 if (window.pywebview && window.pywebview.api) {
-                    window.pywebview.api.download_current(window.location.href);
+                    const info = resolveWebViewVideoInfo();
+                    window.pywebview.api.download_current(info.url, info.title);
                 }
                 setTimeout(() => {
-                    dlBtn.textContent = '⬇ Download Video';
+                    dlBtn.textContent = 'Download Video';
                     dlBtn.style.backgroundColor = '#2563EB';
                 }, 2500);
             }, true);
@@ -535,7 +816,7 @@ def _build_injection_script() -> str:
             // 2. Floating EaseUS Download Pill (Bottom-Right)
             const floatBtn = document.createElement('div');
             floatBtn.id = 'deepx-floating-btn';
-            floatBtn.textContent = '⬇ Download This Video';
+            floatBtn.textContent = 'Download This Video';
             floatBtn.style.position = 'fixed';
             floatBtn.style.bottom = '28px';
             floatBtn.style.right = '28px';
@@ -562,13 +843,14 @@ def _build_injection_script() -> str:
             };
 
             floatBtn.onclick = () => {
-                floatBtn.textContent = '✓ Sent to Downloader!';
+                floatBtn.textContent = 'Sent to Downloader!';
                 floatBtn.style.backgroundColor = '#10B981';
                 if (window.pywebview && window.pywebview.api) {
-                    window.pywebview.api.download_current(window.location.href);
+                    const info = resolveWebViewVideoInfo();
+                    window.pywebview.api.download_current(info.url, info.title);
                 }
                 setTimeout(() => {
-                    floatBtn.textContent = '⬇ Download This Video';
+                    floatBtn.textContent = 'Download This Video';
                     floatBtn.style.backgroundColor = '#2563EB';
                 }, 2500);
             };
@@ -637,19 +919,19 @@ def _build_injection_script() -> str:
 
                         const btn = document.createElement('div');
                         btn.className = 'deepx-card-dl-btn';
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.title = 'Queue this video in DeepX Vision Downloader';
 
                         btn.onclick = (e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            btn.textContent = '✓ Queued!';
+                            btn.textContent = 'Queued!';
                             btn.style.backgroundColor = '#10B981';
                             if (window.pywebview && window.pywebview.api) {
                                 window.pywebview.api.download_current(cleanUrl);
                             }
                             setTimeout(() => {
-                                btn.textContent = '⬇ Download';
+                                btn.textContent = 'Download';
                                 btn.style.backgroundColor = '#2563EB';
                             }, 2500);
                         };
@@ -692,20 +974,20 @@ def _build_injection_script() -> str:
 
                         const btn = document.createElement('div');
                         btn.className = 'deepx-card-dl-btn';
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.title = 'Queue this TikTok in DeepX Vision Downloader';
 
                         btn.onclick = (e) => {
                             e.preventDefault();
                             e.stopPropagation();
                             const videoUrl = link.href;
-                            btn.textContent = '✓ Queued!';
+                            btn.textContent = 'Queued!';
                             btn.style.backgroundColor = '#10B981';
                             if (window.pywebview && window.pywebview.api) {
                                 window.pywebview.api.download_current(videoUrl);
                             }
                             setTimeout(() => {
-                                btn.textContent = '⬇ Download';
+                                btn.textContent = 'Download';
                                 btn.style.backgroundColor = '#2563EB';
                             }, 2500);
                         };
@@ -730,20 +1012,20 @@ def _build_injection_script() -> str:
 
                         const btn = document.createElement('div');
                         btn.className = 'deepx-card-dl-btn';
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.title = 'Queue this post in DeepX Vision Downloader';
 
                         btn.onclick = (e) => {
                             e.preventDefault();
                             e.stopPropagation();
                             const postUrl = card.href;
-                            btn.textContent = '✓ Queued!';
+                            btn.textContent = 'Queued!';
                             btn.style.backgroundColor = '#10B981';
                             if (window.pywebview && window.pywebview.api) {
                                 window.pywebview.api.download_current(postUrl);
                             }
                             setTimeout(() => {
-                                btn.textContent = '⬇ Download';
+                                btn.textContent = 'Download';
                                 btn.style.backgroundColor = '#2563EB';
                             }, 2500);
                         };
@@ -1238,12 +1520,12 @@ async function sendDownloadToApp(url, title, mediaType) {
 chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({
         id: "deepx_download_video",
-        title: "⬇ Download Video with HQ Downloader",
+        title: "Download Video with HQ Downloader",
         contexts: ["page", "video", "link"]
     });
     chrome.contextMenus.create({
         id: "deepx_download_audio",
-        title: "🎵 Download Audio (MP3) with HQ Downloader",
+        title: "Download Audio (MP3) with HQ Downloader",
         contexts: ["page", "video", "audio", "link"]
     });
 });
@@ -1373,9 +1655,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     </div>
   </div>
   <div class="url-box" id="current-url">Detecting video page...</div>
-  <button class="btn btn-video" id="btn-download-video">⬇ Download Video (Highest)</button>
-  <button class="btn btn-audio" id="btn-download-audio">🎵 Download Audio (MP3)</button>
-  <button class="btn btn-app" id="btn-open-app">⚡ Open HQ Downloader App</button>
+  <button class="btn btn-video" id="btn-download-video">Download Video (Highest)</button>
+  <button class="btn btn-audio" id="btn-download-audio">Download Audio (MP3)</button>
+  <button class="btn btn-app" id="btn-open-app">Open HQ Downloader App</button>
   <div class="footer" id="status-text">Connected to HQ Downloader</div>
   <script src="popup.js"></script>
 </body>
@@ -1409,7 +1691,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!activeTab || !activeTab.url) return;
         const btn = mediaType === 'audio' ? btnAudio : btnVideo;
         const oldText = btn.textContent;
-        btn.textContent = '✓ Queued in Downloader!';
+        btn.textContent = 'Queued in Downloader!';
         btn.classList.add('success');
 
         try {
@@ -1435,13 +1717,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 clearTimeout(timeoutId);
                 if (res.ok) {
                     delivered = true;
-                    statusEl.textContent = '✓ Sent to HQ Downloader successfully!';
+                    statusEl.textContent = 'Sent to HQ Downloader successfully!';
                     break;
                 }
             } catch(e) {}
         }
         if (!delivered) {
-            statusEl.textContent = '✓ Copied to clipboard for Downloader';
+            statusEl.textContent = 'Copied to clipboard for Downloader';
         }
 
         setTimeout(() => {
@@ -1483,27 +1765,184 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     } catch(e) {}
 
-    function queueDownload(targetUrl, mediaType = "video", quality = "Best Available") {
+    function resolvePageVideoAndTitle(targetUrl) {
         let cleanUrl = targetUrl || window.location.href;
-        try {
-            cleanUrl = new URL(cleanUrl, window.location.href).href;
-        } catch(e) {}
+        let cleanTitle = document.title || 'Video';
 
-        // Sanitize YouTube mix / radio / channel watch URLs to clean single video URL
+        // 1. TikTok Resolution (Short Drama, Profile Videos, Feed)
+        if (window.location.hostname.includes('tiktok.com')) {
+            // A. Check if on Short Drama page
+            if (cleanUrl.includes('/shortdrama/') || window.location.pathname.includes('/shortdrama/')) {
+                let foundReal = null;
+
+                // 1) Sniffed media stream (last captured .mp4 or stream URL)
+                if (window.__deepx_tt_last_stream) {
+                    foundReal = window.__deepx_tt_last_stream;
+                }
+
+                // 2) Active playing HTML5 video element
+                if (!foundReal) {
+                    try {
+                        const vids = document.querySelectorAll('video');
+                        for (let i = 0; i < vids.length; i++) {
+                            const v = vids[i];
+                            const src = v.currentSrc || v.src;
+                            if (src && src.startsWith('http') && !src.includes('playback1.mp4') && !src.startsWith('blob:')) {
+                                foundReal = src;
+                                break;
+                            }
+                        }
+                    } catch(e) {}
+                }
+
+                // 3) Find Canonical Post URL from <script id="Page" type="application/ld+json"> or all LD+JSON scripts
+                if (!foundReal) {
+                    try {
+                        const ldScripts = document.querySelectorAll('script[type="application/ld+json"]');
+                        for (let i = 0; i < ldScripts.length; i++) {
+                            try {
+                                const data = JSON.parse(ldScripts[i].textContent);
+                                if (data && data['@id'] && data['@id'].includes('/video/')) {
+                                    foundReal = data['@id'];
+                                    break;
+                                }
+                            } catch(e) {}
+                        }
+                    } catch(e) {}
+                }
+
+                // 4) Fallback to link[rel="canonical"]
+                if (!foundReal) {
+                    try {
+                        const canLink = document.querySelector('link[rel="canonical"]');
+                        if (canLink && canLink.href && canLink.href.includes('/video/')) {
+                            foundReal = canLink.href;
+                        }
+                    } catch(e) {}
+                }
+
+                // 5) Fallback to React Hydration data (__UNIVERSAL_DATA_FOR_REHYDRATION__ or SIGI_STATE)
+                if (!foundReal) {
+                    try {
+                        const uData = window.__UNIVERSAL_DATA_FOR_REHYDRATION__ || window.SIGI_STATE;
+                        if (uData && uData.__DEFAULT_SCOPE__) {
+                            for (const k in uData.__DEFAULT_SCOPE__) {
+                                const obj = uData.__DEFAULT_SCOPE__[k];
+                                const st = obj?.itemInfo?.itemStruct || obj?.itemStruct;
+                                if (st && st.id) {
+                                    const author = st.author?.uniqueId || st.author?.nickname || 'video';
+                                    foundReal = 'https://www.tiktok.com/@' + author + '/video/' + st.id;
+                                    break;
+                                }
+                            }
+                        }
+                    } catch(e) {}
+                }
+
+                // 6) Fallback to React Fiber on video tag
+                if (!foundReal) {
+                    try {
+                        const v = document.querySelector('video');
+                        if (v) {
+                            const fKey = Object.keys(v).find(k => k.startsWith('__reactFiber'));
+                            if (fKey && v[fKey]) {
+                                let curr = v[fKey];
+                                for (let i = 0; i < 20 && curr; i++) {
+                                    const p = curr.memoizedProps;
+                                    if (p) {
+                                        const itemId = p.id || p.itemId || p.item_id || p.itemInfo?.id;
+                                        if (itemId && typeof itemId === 'string' && /^\\d{15,22}$/.test(itemId)) {
+                                            const author = p.author?.uniqueId || p.author || 'video';
+                                            foundReal = 'https://www.tiktok.com/@' + author + '/video/' + itemId;
+                                            break;
+                                        }
+                                    }
+                                    curr = curr.return;
+                                }
+                            }
+                        }
+                    } catch(e) {}
+                }
+
+                if (foundReal) {
+                    cleanUrl = foundReal;
+                }
+
+                // Extract Drama Series Name & Episode
+                try {
+                    let seriesName = "";
+                    let epName = "";
+
+                    // Look for Drama Title heading in DOM
+                    const titles = document.querySelectorAll('h1, h2, [data-e2e="drama-title"], [class*="SeriesTitle"], [class*="DramaTitle"], [class*="DramaName"]');
+                    for (let i = 0; i < titles.length; i++) {
+                        const t = titles[i].textContent.trim();
+                        if (t && t.length > 2 && !t.includes('TikTok') && !t.includes('Download') && !t.includes('Comments') && !t.includes('About')) {
+                            seriesName = t;
+                            break;
+                        }
+                    }
+
+                    // Look for Episode Name
+                    const epNode = document.querySelector('[class*="active"][class*="episode"], [data-e2e="current-episode"], [class*="CurrentEpisode"], [class*="EpisodeItem"][class*="selected"]');
+                    if (epNode && epNode.textContent.trim()) {
+                        epName = epNode.textContent.trim();
+                        if (!epName.toLowerCase().includes('episode') && /^\d+$/.test(epName)) {
+                            epName = 'Episode ' + epName;
+                        }
+                    }
+                    if (!epName) {
+                        const m = window.location.pathname.match(/\\/(\\d+)\\/?(?:[?#]|$)/);
+                        if (m) epName = 'Episode ' + m[1];
+                    }
+
+                    if (seriesName && epName) {
+                        cleanTitle = seriesName + ' - ' + epName;
+                    } else if (seriesName) {
+                        cleanTitle = seriesName;
+                    } else if (document.title && !document.title.includes('Make Your Day')) {
+                        cleanTitle = document.title.replace('| TikTok', '').trim();
+                    }
+                } catch(e) {}
+            } else if (window.location.pathname.startsWith('/@') || window.location.pathname.includes('/video/')) {
+                // Regular TikTok post
+                try {
+                    const videoTag = document.querySelector('video');
+                    const link = videoTag?.closest('[class*="ItemContainer"], div')?.querySelector('a[href*="/video/"]');
+                    if (link && link.href) {
+                        cleanUrl = link.href;
+                    }
+                } catch(e) {}
+            }
+        }
+
+        // 2. YouTube mix/radio sanitization
         if (cleanUrl.includes('youtube.com') || cleanUrl.includes('youtu.be')) {
             const ytMatch = cleanUrl.match(/(?:v=|\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             if (ytMatch) {
                 cleanUrl = 'https://www.youtube.com/watch?v=' + ytMatch[1];
             }
         }
-        console.log('[HQ Downloader Extension] Enqueuing download:', cleanUrl, mediaType, quality);
+
+        return { url: cleanUrl, title: cleanTitle };
+    }
+
+    function queueDownload(targetUrl, mediaType = "video", quality = "Best Available") {
+        const resolved = resolvePageVideoAndTitle(targetUrl);
+        let cleanUrl = resolved.url;
+        let cleanTitle = resolved.title;
+        try {
+            cleanUrl = new URL(cleanUrl, window.location.href).href;
+        } catch(e) {}
+
+        console.log('[HQ Downloader Extension] Enqueuing download:', cleanUrl, cleanTitle, mediaType, quality);
 
         // 0. Native In-App Browser Python Bridge (WebView2)
         try {
             if (typeof window !== 'undefined' && window.pywebview && window.pywebview.api) {
                 if (typeof window.pywebview.api.download_current === 'function') {
-                    window.pywebview.api.download_current(cleanUrl);
-                    showToast(mediaType === 'audio' ? '🎵 Audio Queued in HQ Downloader!' : '✓ Queued in HQ Downloader!');
+                    window.pywebview.api.download_current(cleanUrl, cleanTitle);
+                    showToast(mediaType === 'audio' ? 'Audio Queued in HQ Downloader!' : 'Queued in HQ Downloader!');
                     return;
                 }
             }
@@ -1515,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 chrome.runtime.sendMessage({
                     action: "download",
                     url: cleanUrl,
-                    title: document.title,
+                    title: cleanTitle,
                     media_type: mediaType
                 }, function(response) {
                     console.log('[HQ Downloader] Background response:', response);
@@ -1536,7 +1975,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         url: cleanUrl,
-                        title: document.title,
+                        title: cleanTitle,
                         media_type: mediaType,
                         browser: BROWSER_NAME,
                         cookies_path: ''
@@ -1558,7 +1997,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             ta.remove();
         } catch(e) {}
 
-        showToast(mediaType === 'audio' ? '🎵 Audio Queued in HQ Downloader!' : '✓ Queued in HQ Downloader!');
+        showToast(mediaType === 'audio' ? 'Audio Queued in HQ Downloader!' : 'Queued in HQ Downloader!');
     }
 
     function syncCookies() {
@@ -1816,7 +2255,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
 
         // Return to Downloader Button
-        const btnReturn = makeNavBtn('⬅ Back to Downloader', 'Bring HQ Video Downloader to front', returnToDownloader, false);
+        const btnReturn = makeNavBtn('Back to Downloader', 'Bring HQ Video Downloader to front', returnToDownloader, false);
         btnReturn.style.background = '#0F172A';
         btnReturn.style.color = '#38BDF8';
         btnReturn.style.borderColor = '#0284C7';
@@ -1878,28 +2317,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         // Top Video Download Button
-        const topDlBtn = makeNavBtn('⬇ Download Video', 'Send current video to HQ Downloader', () => {
+        const topDlBtn = makeNavBtn('Download Video', 'Send current video to HQ Downloader', () => {
             topDlBtn.dataset.active = 'true';
-            topDlBtn.textContent = '✓ Queued!';
+            topDlBtn.textContent = 'Queued!';
             topDlBtn.style.backgroundColor = '#10B981';
             queueDownload(window.location.href, 'video');
             setTimeout(() => {
                 topDlBtn.dataset.active = 'false';
-                topDlBtn.textContent = '⬇ Download Video';
+                topDlBtn.textContent = 'Download Video';
                 topDlBtn.style.backgroundColor = '#2563EB';
             }, 2200);
         }, true);
         bar.appendChild(topDlBtn);
 
         // Top Audio MP3 Download Button
-        const topMp3Btn = makeNavBtn('🎵 MP3', 'Send audio to HQ Downloader', () => {
+        const topMp3Btn = makeNavBtn('MP3', 'Send audio to HQ Downloader', () => {
             topMp3Btn.dataset.active = 'true';
-            topMp3Btn.textContent = '✓ MP3!';
+            topMp3Btn.textContent = 'MP3!';
             topMp3Btn.style.backgroundColor = '#10B981';
             queueDownload(window.location.href, 'audio');
             setTimeout(() => {
                 topMp3Btn.dataset.active = 'false';
-                topMp3Btn.textContent = '🎵 MP3';
+                topMp3Btn.textContent = 'MP3';
                 topMp3Btn.style.backgroundColor = '#8B5CF6';
             }, 2200);
         }, false);
@@ -1966,7 +2405,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Video Button
         const videoBtn = document.createElement('div');
-        videoBtn.textContent = '⬇ Download Video';
+        videoBtn.textContent = 'Download Video';
         videoBtn.style.backgroundColor = '#2563EB';
         videoBtn.style.color = '#FFFFFF';
         videoBtn.style.padding = '9px 18px';
@@ -1984,12 +2423,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             e.preventDefault();
             e.stopPropagation();
             videoBtn.dataset.active = 'true';
-            videoBtn.textContent = '✓ Queued!';
+            videoBtn.textContent = 'Queued!';
             videoBtn.style.backgroundColor = '#10B981';
             queueDownload(window.location.href, 'video');
             setTimeout(() => {
                 videoBtn.dataset.active = 'false';
-                videoBtn.textContent = '⬇ Download Video';
+                videoBtn.textContent = 'Download Video';
                 videoBtn.style.backgroundColor = '#2563EB';
             }, 2400);
         };
@@ -1997,7 +2436,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Audio MP3 Button
         const audioBtn = document.createElement('div');
-        audioBtn.textContent = '🎵 MP3';
+        audioBtn.textContent = 'MP3';
         audioBtn.style.backgroundColor = '#8B5CF6';
         audioBtn.style.color = '#FFFFFF';
         audioBtn.style.padding = '9px 14px';
@@ -2015,12 +2454,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             e.preventDefault();
             e.stopPropagation();
             audioBtn.dataset.active = 'true';
-            audioBtn.textContent = '✓ MP3!';
+            audioBtn.textContent = 'MP3!';
             audioBtn.style.backgroundColor = '#10B981';
             queueDownload(window.location.href, 'audio');
             setTimeout(() => {
                 audioBtn.dataset.active = 'false';
-                audioBtn.textContent = '🎵 MP3';
+                audioBtn.textContent = 'MP3';
                 audioBtn.style.backgroundColor = '#8B5CF6';
             }, 2400);
         };
@@ -2076,15 +2515,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const btn = document.createElement('div');
                 btn.className = 'deepx-card-dl-btn';
-                btn.textContent = '⬇ Download';
+                btn.textContent = 'Download';
                 btn.onclick = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    btn.textContent = '✓ Queued!';
+                    btn.textContent = 'Queued!';
                     btn.style.backgroundColor = '#10B981';
                     queueDownload(cleanUrl, 'video');
                     setTimeout(() => {
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.style.backgroundColor = '#2563EB';
                     }, 2200);
                 };
@@ -2116,15 +2555,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const btn = document.createElement('div');
                 btn.className = 'deepx-card-dl-btn';
-                btn.textContent = '⬇ Download';
+                btn.textContent = 'Download';
                 btn.onclick = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    btn.textContent = '✓ Queued!';
+                    btn.textContent = 'Queued!';
                     btn.style.backgroundColor = '#10B981';
                     queueDownload(dlUrl, 'video');
                     setTimeout(() => {
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.style.backgroundColor = '#2563EB';
                     }, 2200);
                 };
@@ -2149,15 +2588,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const btn = document.createElement('div');
                 btn.className = 'deepx-card-dl-btn';
-                btn.textContent = '⬇ Download';
+                btn.textContent = 'Download';
                 btn.onclick = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    btn.textContent = '✓ Queued!';
+                    btn.textContent = 'Queued!';
                     btn.style.backgroundColor = '#10B981';
                     queueDownload(dlUrl, 'video');
                     setTimeout(() => {
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.style.backgroundColor = '#2563EB';
                     }, 2200);
                 };
@@ -2179,15 +2618,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const btn = document.createElement('div');
                 btn.className = 'deepx-card-dl-btn';
-                btn.textContent = '⬇ Download';
+                btn.textContent = 'Download';
                 btn.onclick = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    btn.textContent = '✓ Queued!';
+                    btn.textContent = 'Queued!';
                     btn.style.backgroundColor = '#10B981';
                     queueDownload(gLink.href, 'video');
                     setTimeout(() => {
-                        btn.textContent = '⬇ Download';
+                        btn.textContent = 'Download';
                         btn.style.backgroundColor = '#2563EB';
                     }, 2200);
                 };
@@ -2210,15 +2649,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const ovBtn = document.createElement('div');
             ovBtn.className = 'deepx-card-dl-btn deepx-video-overlay-btn';
-            ovBtn.textContent = '⬇ Download Video';
+            ovBtn.textContent = 'Download Video';
             ovBtn.onclick = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                ovBtn.textContent = '✓ Queued!';
+                ovBtn.textContent = 'Queued!';
                 ovBtn.style.backgroundColor = '#10B981';
                 queueDownload(window.location.href, 'video');
                 setTimeout(() => {
-                    ovBtn.textContent = '⬇ Download Video';
+                    ovBtn.textContent = 'Download Video';
                     ovBtn.style.backgroundColor = '#2563EB';
                 }, 2200);
             };
@@ -2257,15 +2696,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const itemVideo = document.createElement('div');
         itemVideo.className = 'deepx-idm-menu-item';
-        itemVideo.innerHTML = '<span>🎬</span> <span>Best Quality (1080p / 4K)</span>';
+        itemVideo.innerHTML = '<span></span> <span>Best Quality (1080p / 4K)</span>';
 
         const itemAudio = document.createElement('div');
         itemAudio.className = 'deepx-idm-menu-item';
-        itemAudio.innerHTML = '<span>🎵</span> <span>Download Audio (MP3)</span>';
+        itemAudio.innerHTML = '<span></span> <span>Download Audio (MP3)</span>';
 
         const itemApp = document.createElement('div');
         itemApp.className = 'deepx-idm-menu-item';
-        itemApp.innerHTML = '<span>⚡</span> <span>Open DeepX App</span>';
+        itemApp.innerHTML = '<span></span> <span>Open DeepX App</span>';
 
         dropdown.appendChild(itemVideo);
         dropdown.appendChild(itemAudio);
@@ -2280,7 +2719,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             for (const f of formats.slice(0, 4)) {
                 const qItem = document.createElement('div');
                 qItem.className = 'deepx-idm-menu-item deepx-dynamic-q';
-                qItem.innerHTML = `<span>🎬</span> <span>${f.quality}</span> ${f.size ? '<span style="margin-left:auto;font-size:10px;opacity:0.75;background:rgba(255,255,255,0.1);padding:2px 4px;border-radius:3px">' + f.size + '</span>' : ''}`;
+                qItem.innerHTML = `<span></span> <span>${f.quality}</span> ${f.size ? '<span style="margin-left:auto;font-size:10px;opacity:0.75;background:rgba(255,255,255,0.1);padding:2px 4px;border-radius:3px">' + f.size + '</span>' : ''}`;
                 qItem.onclick = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -2299,12 +2738,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         function triggerDownload(type, quality = 'Best Available') {
             const u = (typeof getUrlFn === 'function' ? getUrlFn() : getUrlFn) || window.location.href;
-            mainBtn.innerHTML = '<span>✓</span> <span>Queued!</span>';
+            mainBtn.innerHTML = '<span></span> <span>Queued!</span>';
             bar.style.borderColor = '#10B981';
             bar.style.background = '#10B981';
             queueDownload(u, type, quality);
             setTimeout(() => {
-                mainBtn.innerHTML = '<span>⚡</span> <span>Download this video</span>';
+                mainBtn.innerHTML = '<span></span> <span>Download this video</span>';
                 bar.style.borderColor = 'rgba(56, 189, 248, 0.5)';
                 bar.style.background = 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)';
             }, 2200);

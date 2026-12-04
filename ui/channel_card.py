@@ -83,7 +83,7 @@ class FolderCard(ctk.CTkFrame):
 
         ctk.CTkButton(
             actions,
-            text="🔍 View",
+            text="View",
             width=70,
             height=28,
             corner_radius=6,
@@ -96,7 +96,7 @@ class FolderCard(ctk.CTkFrame):
 
         ctk.CTkButton(
             actions,
-            text="⬇ DL",
+            text="DL",
             width=70,
             height=28,
             corner_radius=6,
@@ -187,7 +187,7 @@ class PlaylistCard(ctk.CTkFrame):
 
         ctk.CTkButton(
             actions,
-            text="🔍 View",
+            text="View",
             width=70,
             height=28,
             corner_radius=6,
@@ -200,7 +200,7 @@ class PlaylistCard(ctk.CTkFrame):
 
         ctk.CTkButton(
             actions,
-            text="⬇ DL",
+            text="DL",
             width=70,
             height=28,
             corner_radius=6,
@@ -274,7 +274,7 @@ class InstagramPostCard(ctk.CTkFrame):
         # Type badge (Reel vs Photo)
         url_lower = post_data.get("url", "").lower()
         is_reel = "/reel/" in url_lower or "/reels/" in url_lower
-        badge_text = "🎬 Reel" if is_reel else "📷 Photo"
+        badge_text = "Reel" if is_reel else "Photo"
         badge_fg = ("#EDE9FE", "#2E1065") if is_reel else ("#FCE7F3", "#500724")
         badge_text_color = "#7C3AED" if is_reel else "#DB2777"
 
@@ -304,7 +304,7 @@ class InstagramPostCard(ctk.CTkFrame):
         # Download button
         ctk.CTkButton(
             self,
-            text="⬇ Download",
+            text="Download",
             height=28,
             corner_radius=6,
             font=ctk.CTkFont(size=11, weight="bold"),

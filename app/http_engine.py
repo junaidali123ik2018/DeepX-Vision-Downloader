@@ -385,6 +385,9 @@ def download_segmented_http_task(
 
         # 2. Probe target URL
         probe = probe_url(task.url, headers=headers, cookies=cookies)
+        content_type = probe.get("headers", {}).get("Content-Type", "").lower()
+        if "text/html" in content_type:
+            return False
         total_size = probe["total_size"]
         accept_ranges = probe["accept_ranges"]
 

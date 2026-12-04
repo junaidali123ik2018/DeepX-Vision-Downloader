@@ -42,7 +42,7 @@ class VideoCardWidget(ctk.CTkFrame):
         is_short = video.get("media_type") == "short" or "/shorts/" in str(video.get("url", ""))
         self.thumb_label = ctk.CTkLabel(
             self.thumb_frame,
-            text="⚡ Short" if is_short else "▶ Video",
+            text="Short" if is_short else "▶ Video",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#64748B",
         )
@@ -351,7 +351,7 @@ class VideoGridModal(ctk.CTkToplevel):
 
         self.dl_btn = ctk.CTkButton(
             bottom_bar,
-            text=f"Download ({len(videos)}) ⬇",
+            text=f"Download ({len(videos)})",
             width=165,
             height=34,
             fg_color="#2563EB",
@@ -516,7 +516,7 @@ class VideoGridModal(ctk.CTkToplevel):
 
         self.status_lbl.configure(text=f"Selected: {total_all_selected} / {len(self.videos)}")
         self.dl_btn.configure(
-            text=f"Download ({total_all_selected}) ⬇",
+            text=f"Download ({total_all_selected})",
             state="normal" if total_all_selected > 0 else "disabled",
         )
         self.count_badge.configure(text=f"{len(active_list)} Total")

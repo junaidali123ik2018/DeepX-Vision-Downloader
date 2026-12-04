@@ -39,7 +39,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             head,
-            text="👑 DeepX Vision Pro — Activated",
+            text="DeepX Vision Pro — Activated",
             font=ctk.CTkFont(size=20, weight="bold"),
             text_color="#F8FAFC",
         ).pack(anchor="w")
@@ -77,7 +77,7 @@ class LicenseDialog(ctk.CTkToplevel):
             self.clipboard_append(license_mgr.machine_id)
             messagebox.showinfo("Copied", "Machine ID copied to clipboard!")
 
-        ctk.CTkButton(m_row, text="📋 Copy", width=65, height=24, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
+        ctk.CTkButton(m_row, text="Copy", width=65, height=24, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
 
         # Action buttons row
         actions = ctk.CTkFrame(self, fg_color="transparent")
@@ -101,7 +101,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             actions,
-            text="🔑 Change Key",
+            text="Change Key",
             height=36,
             fg_color="#334155",
             hover_color="#475569",
@@ -111,7 +111,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             actions,
-            text="🚪 Logout / Deactivate",
+            text="Logout / Deactivate",
             height=36,
             fg_color="#451A1A",
             hover_color="#7F1D1D",
@@ -122,7 +122,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             actions,
-            text="🛒 View Pricing & Status",
+            text="View Pricing & Status",
             height=36,
             fg_color="#F97316",
             hover_color="#EA580C",
@@ -153,7 +153,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             head,
-            text="👑 DeepX Vision Pro Activation",
+            text="DeepX Vision Pro Activation",
             font=ctk.CTkFont(size=20, weight="bold"),
             text_color="#F8FAFC",
         ).pack(anchor="w")
@@ -171,7 +171,7 @@ class LicenseDialog(ctk.CTkToplevel):
             alert.pack(fill="x", padx=26, pady=(0, 10))
             ctk.CTkLabel(
                 alert,
-                text="⚠️ Daily Free Trial Limit Reached (5/5 Videos Used Today)\nEnter a Pro License Key below or upgrade to download unlimited videos!",
+                text="Daily Free Trial Limit Reached (5/5 Videos Used Today)\nEnter a Pro License Key below or upgrade to download unlimited videos!",
                 font=ctk.CTkFont(size=11, weight="bold"),
                 text_color="#FCA5A5",
                 justify="center",
@@ -203,7 +203,7 @@ class LicenseDialog(ctk.CTkToplevel):
             self.clipboard_append(license_mgr.machine_id)
             messagebox.showinfo("Copied", "Machine ID copied to clipboard!")
 
-        ctk.CTkButton(m_row, text="📋 Copy", width=65, height=24, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
+        ctk.CTkButton(m_row, text="Copy", width=65, height=24, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
 
         # License Key Input Box
         input_card = ctk.CTkFrame(self, corner_radius=12, fg_color="#1E293B", border_width=1, border_color="#334155")
@@ -243,11 +243,11 @@ class LicenseDialog(ctk.CTkToplevel):
         btn_grid = ctk.CTkFrame(input_card, fg_color="transparent")
         btn_grid.pack(fill="x", padx=16, pady=(0, 14))
 
-        ctk.CTkButton(btn_grid, text="📋 Paste Key", width=95, height=32, fg_color="#334155", hover_color="#475569", command=paste_key).pack(side="left")
+        ctk.CTkButton(btn_grid, text="Paste Key", width=95, height=32, fg_color="#334155", hover_color="#475569", command=paste_key).pack(side="left")
 
         ctk.CTkButton(
             btn_grid,
-            text="⚡ Activate License",
+            text="Activate License",
             height=34,
             fg_color="#2563EB",
             hover_color="#1D4ED8",
@@ -261,7 +261,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             footer,
-            text="🛒 View Pricing & Buy License",
+            text="View Pricing & Buy License",
             height=36,
             fg_color="#F97316",
             hover_color="#EA580C",
@@ -288,7 +288,7 @@ class LicenseDialog(ctk.CTkToplevel):
 
         success, msg = license_mgr.activate_key(raw_key)
         if success:
-            messagebox.showinfo("Activated! 🎉", msg)
+            messagebox.showinfo("License Activated", msg)
             if self.on_status_changed:
                 self.on_status_changed()
             self.destroy()

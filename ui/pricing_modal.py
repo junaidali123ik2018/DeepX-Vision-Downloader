@@ -46,9 +46,9 @@ class PricingModal(ctk.CTkToplevel):
         guarantee_row.pack(fill="x", pady=(0, 12))
 
         g_items = [
-            "🛡 30-Day Money-Back Guarantee",
-            "🎧 Free Customer Support",
-            "⚡ Lifetime Free Updates",
+            "30-Day Money-Back Guarantee",
+            "Free Customer Support",
+            "Lifetime Free Updates",
         ]
         g_box = ctk.CTkFrame(guarantee_row, fg_color="transparent")
         g_box.pack(anchor="center")
@@ -94,7 +94,7 @@ class PricingModal(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             cb_inner,
-            text="🏷 % 20% OFF, Limited-Time Coupon",
+            text="% 20% OFF, Limited-Time Coupon",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#0284C7",
         ).pack(side="left", padx=(10, 16))
@@ -221,7 +221,7 @@ class PricingModal(ctk.CTkToplevel):
 
         ctk.CTkButton(
             act_row,
-            text="Enter Key to Activate ➔",
+            text="Activate License",
             height=26,
             fg_color="transparent",
             hover_color="#EEF2F6",
@@ -304,7 +304,7 @@ class PricingModal(ctk.CTkToplevel):
         # Orange BUY NOW Button
         ctk.CTkButton(
             card,
-            text="🛒 BUY NOW",
+            text="BUY NOW",
             height=36,
             corner_radius=6,
             fg_color="#F97316",
@@ -375,7 +375,7 @@ class PricingModal(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             info_win,
-            text=f"👑 Purchase {title}",
+            text=f"Purchase {title}",
             font=ctk.CTkFont(size=18, weight="bold"),
             text_color="#38BDF8",
         ).pack(pady=(20, 6))
@@ -403,7 +403,7 @@ class PricingModal(ctk.CTkToplevel):
             self.clipboard_append(mid)
             messagebox.showinfo("Copied", "Machine ID copied to clipboard!")
 
-        ctk.CTkButton(mid_row, text="📋 Copy ID", width=80, height=28, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
+        ctk.CTkButton(mid_row, text="Copy ID", width=80, height=28, fg_color="#334155", hover_color="#475569", command=copy_mid).pack(side="right")
 
         email_addr = "Jaidijutt0012@gmail.com"
 
@@ -423,7 +423,7 @@ class PricingModal(ctk.CTkToplevel):
             self.clipboard_append(email_addr)
             messagebox.showinfo("Copied", f"Email copied to clipboard:\n\n{email_addr}")
 
-        ctk.CTkButton(email_row, text="📋 Copy Email", width=95, height=28, fg_color="#334155", hover_color="#475569", command=copy_email).pack(side="right")
+        ctk.CTkButton(email_row, text="Copy Email", width=95, height=28, fg_color="#334155", hover_color="#475569", command=copy_email).pack(side="right")
 
         ctk.CTkLabel(
             info_win,
@@ -444,7 +444,7 @@ class PricingModal(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_row,
-            text="✉️ Send Email to Buy",
+            text="Send Email to Buy",
             height=36,
             fg_color="#2563EB",
             hover_color="#1D4ED8",
@@ -457,7 +457,7 @@ class PricingModal(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_row,
-            text="💬 WhatsApp",
+            text="WhatsApp",
             width=110,
             height=36,
             fg_color="#10B981",
