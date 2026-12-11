@@ -45,10 +45,42 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+procedure RunSilentUninstallerIfExists(const UninstExe: String);
+var
+  ResultCode: Integer;
+begin
+  if FileExists(UninstExe) then
+  begin
+    Exec(UninstExe, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Sleep(500);
+  end;
+end;
+
+procedure CleanupUninstallRegKey(const RootKey: Integer; const SubKey: String);
+var
+  UninstCmd: String;
+  ResultCode: Integer;
+begin
+  if RegKeyExists(RootKey, SubKey) then
+  begin
+    if RegQueryStringValue(RootKey, SubKey, 'UninstallString', UninstCmd) then
+    begin
+      StringChangeEx(UninstCmd, '"', '', True);
+      UninstCmd := Trim(UninstCmd);
+      if FileExists(UninstCmd) then
+      begin
+        Exec(UninstCmd, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+        Sleep(500);
+      end;
+    end;
+    RegDeleteKeyIncludingSubkeys(RootKey, SubKey);
+  end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
-  OldDir32, OldDir64, OldDirUser: String;
+  OldDir32, OldDir64, OldDirUser, RegSubKey: String;
 begin
   if CurStep = ssInstall then
   begin
@@ -57,16 +89,35 @@ begin
     Exec('taskkill.exe', '/F /IM "TikTok_Drama_Link_Grabber.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Sleep(800);
 
-    { 2. Remove any previous installation folders (32-bit Program Files, 64-bit Program Files, or Per-User LocalAppData) }
     OldDir32 := ExpandConstant('{pf32}\DeepX Vision Downloader');
     OldDir64 := ExpandConstant('{pf64}\DeepX Vision Downloader');
     OldDirUser := ExpandConstant('{localappdata}\Programs\DeepX Vision Downloader');
 
+    { 2. Run official silent uninstaller if present in any old install directory }
+    RunSilentUninstallerIfExists(OldDir32 + '\unins000.exe');
+    RunSilentUninstallerIfExists(OldDir64 + '\unins000.exe');
+    RunSilentUninstallerIfExists(OldDirUser + '\unins000.exe');
+
+    { 3. Clean up all old Uninstall Registry entries (32-bit, 64-bit, and Per-User) }
+    RegSubKey := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{8B1D4F1E-9C3A-4E2F-81A2-7B3D5E4C9F1A}_is1';
+    CleanupUninstallRegKey(HKCU, RegSubKey);
+    CleanupUninstallRegKey(HKLM, RegSubKey);
+    CleanupUninstallRegKey(HKLM, 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{8B1D4F1E-9C3A-4E2F-81A2-7B3D5E4C9F1A}_is1');
+
+    { 4. Forcefully delete any leftover files/folders from previous installations }
     if DirExists(OldDir32) then
       DelTree(OldDir32, True, True, True);
     if DirExists(OldDir64) then
       DelTree(OldDir64, True, True, True);
     if DirExists(OldDirUser) then
       DelTree(OldDirUser, True, True, True);
+
+    { 5. Remove stale Desktop and Start Menu shortcuts pointing to old versions }
+    DeleteFile(ExpandConstant('{commondesktop}\DeepX Vision Downloader.lnk'));
+    DeleteFile(ExpandConstant('{userdesktop}\DeepX Vision Downloader.lnk'));
+    if DirExists(ExpandConstant('{commonprograms}\DeepX Vision Downloader')) then
+      DelTree(ExpandConstant('{commonprograms}\DeepX Vision Downloader'), True, True, True);
+    if DirExists(ExpandConstant('{userprograms}\DeepX Vision Downloader')) then
+      DelTree(ExpandConstant('{userprograms}\DeepX Vision Downloader'), True, True, True);
   end;
 end;
