@@ -386,7 +386,7 @@ def download_segmented_http_task(
         # 2. Probe target URL
         probe = probe_url(task.url, headers=headers, cookies=cookies)
         content_type = probe.get("headers", {}).get("Content-Type", "").lower()
-        if "text/html" in content_type:
+        if any(bad in content_type for bad in ("text/html", "application/xhtml", "application/json")):
             return False
         total_size = probe["total_size"]
         accept_ranges = probe["accept_ranges"]
@@ -692,6 +692,12 @@ def _download_curl_cffi_fallback(
     except Exception:
         return False
     if resp.status_code >= 400:
+        resp.close()
+        return False
+
+    ctype = (resp.headers.get("Content-Type") or "").lower()
+    if any(bad in ctype for bad in ("text/html", "application/xhtml", "application/json", "text/plain")):
+        resp.close()
         return False
 
     downloaded = 0
@@ -702,12 +708,21 @@ def _download_curl_cffi_fallback(
 
     last_time = time.time()
     last_bytes = 0
+    first_chunk_checked = False
 
     with open(final_output, "wb") as f:
         for chunk in resp.iter_content(chunk_size=65536):
             if task.cancel_event.is_set() or task.pause_event.is_set():
                 break
             if chunk:
+                if not first_chunk_checked:
+                    first_chunk_checked = True
+                    head = chunk.lstrip()[:64].lower()
+                    if head.startswith((b"<!doctype", b"<html", b"<head", b"<script", b"{")):
+                        resp.close()
+                        f.close()
+                        final_output.unlink(missing_ok=True)
+                        return False
                 f.write(chunk)
                 downloaded += len(chunk)
                 now = time.time()

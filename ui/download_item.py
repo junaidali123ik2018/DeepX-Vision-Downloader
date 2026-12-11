@@ -163,7 +163,8 @@ class DownloadItem(ctk.CTkFrame):
         p = Path(self.task.thumbnail_path)
         if p.is_file():
             try:
-                pil_img = Image.open(p)
+                with Image.open(p) as im:
+                    pil_img = im.convert("RGBA").copy()
                 ctk_img = ctk.CTkImage(light_image=pil_img, dark_image=pil_img, size=(76, 50))
                 self.icon.configure(image=ctk_img, text="")
                 self._thumb_loaded = True

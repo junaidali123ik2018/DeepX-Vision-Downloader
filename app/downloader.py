@@ -160,9 +160,11 @@ class DownloadManager:
             cache_dir = Path(task.destination) / ".thumbnails"
             cache_dir.mkdir(parents=True, exist_ok=True)
             thumb_file = cache_dir / f"{task.id}.jpg"
+            tmp_thumb = cache_dir / f"{task.id}.tmp"
             req = urllib.request.Request(thumb_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=5) as response, open(thumb_file, "wb") as out:
+            with urllib.request.urlopen(req, timeout=5) as response, open(tmp_thumb, "wb") as out:
                 out.write(response.read())
+            tmp_thumb.replace(thumb_file)
             with task.lock:
                 task.thumbnail_path = str(thumb_file)
             self._notify(task)
@@ -449,16 +451,15 @@ class DownloadManager:
             "progress_hooks": [progress_hook],
             "postprocessor_hooks": [postprocessor_hook],
             "postprocessors": postprocessors,
-            "buffersize": 16777216,  # 16 MB buffer
+            "buffersize": 4194304,  # 4 MB buffer
             "continuedl": True,
-            "retries": 50,  # 50 retries for 10-hour stability
-            "fragment_retries": 100,  # Infinite/high fragment resilience
+            "retries": 15,
+            "fragment_retries": 25,
             "file_access_retries": 15,
             "extractor_retries": 5,
-            "skip_unavailable_fragments": True,
-            "socket_timeout": 60,
-            "concurrent_fragment_downloads": 16,  # 16 parallel threads (IDM-grade)
-            "http_chunk_size": 10485760,
+            "skip_unavailable_fragments": False,
+            "socket_timeout": 30,
+            "concurrent_fragment_downloads": 4,
             "throttled_rate": "100K",
             "postprocessor_args": {
                 "Merger": ["-c:v", "copy", "-c:a", "copy"]
@@ -641,7 +642,7 @@ class DownloadManager:
                 self._notify(task)
                 if is_custom_site_url(task.url) and info:
                     downloader.process_ie_result(info, download=True)
-                elif info is None and (is_direct_file_url(task.url, task.filename) or not is_social):
+                elif info is None and not is_social and is_direct_file_url(task.url):
                     # Direct media / movie link: bypass yt-dlp generic extractor
                     dest_path = Path(task.output_path) if task.output_path else None
                     if not download_segmented_http_task(task, self._notify, num_connections=8):
@@ -649,7 +650,19 @@ class DownloadManager:
                         if not _download_curl_cffi_fallback(task, dest_path, getattr(task, "http_headers", {}), self._notify):
                             downloader.download([task.url])
                 else:
-                    downloader.download([task.url])
+                    try:
+                        downloader.download([task.url])
+                    except Exception as ig_err:
+                        if "instagram.com" in task.url.lower() and "cookiefile" in options:
+                            # Retry public Instagram Reels/Videos without stale cookies
+                            no_cookie_opts = dict(options)
+                            no_cookie_opts.pop("cookiefile", None)
+                            no_cookie_opts.pop("cookiesfrombrowser", None)
+                            with yt_dlp.YoutubeDL(no_cookie_opts) as dl_nc:
+                                dl_nc.params["outtmpl"] = downloader.params["outtmpl"]
+                                dl_nc.download([task.url])
+                        else:
+                            raise ig_err
 
             # Auto-upscale to target resolution if user specified 8K or 4K and source was smaller
             if task.output_path and Path(task.output_path).is_file():
@@ -743,24 +756,24 @@ class DownloadManager:
                 except Exception:
                     pass
 
-            # Automatic direct HTTP IDM-style segmented fallback
-            try:
-                if download_segmented_http_task(task, self._notify, num_connections=16):
-                    return
-            except Exception:
-                pass
+            # Only run raw HTTP segmented/curl_cffi file fallbacks for non-social direct file URLs
+            if not is_social or is_direct_file_url(task.url, task.filename):
+                try:
+                    if download_segmented_http_task(task, self._notify, num_connections=16):
+                        return
+                except Exception:
+                    pass
 
-            # Automatic direct Chrome TLS anti-bot fallback
-            try:
-                dest_dir = Path(task.destination)
-                dest_dir.mkdir(parents=True, exist_ok=True)
-                fn = sanitize_filename(task.filename or "video.mp4")
-                if not os.path.splitext(fn)[1]:
-                    fn += ".mp4"
-                if _download_curl_cffi_fallback(task, dest_dir / fn, getattr(task, "http_headers", {}), self._notify):
-                    return
-            except Exception:
-                pass
+                try:
+                    dest_dir = Path(task.destination)
+                    dest_dir.mkdir(parents=True, exist_ok=True)
+                    fn = sanitize_filename(task.filename or "video.mp4")
+                    if not os.path.splitext(fn)[1]:
+                        fn += ".mp4"
+                    if _download_curl_cffi_fallback(task, dest_dir / fn, getattr(task, "http_headers", {}), self._notify):
+                        return
+                except Exception:
+                    pass
 
             # Automatic cloud scraper fallback via api.seocloud.biz
             try:

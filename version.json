@@ -1,15 +1,12 @@
 {
-  "version": "2.6.6",
-  "release_date": "2026-12-04",
-  "download_url": "https://github.com/junaidali123ik2018/DeepX-Vision-Downloader/releases/download/v2.6.6/DeepX_Vision_Downloader_Pro_Setup_v2.6.6.exe",
+  "version": "2.6.7",
+  "release_date": "2026-12-11",
+  "download_url": "https://github.com/junaidali123ik2018/DeepX-Vision-Downloader/releases/download/v2.6.7/DeepX_Vision_Downloader_Pro_Setup_v2.6.7.exe",
   "changelog": [
-    "2.6.6: Updated Core Engines (yt-dlp 2026.11.23, imageio-ffmpeg 0.8.2, Pillow 13.0.0, pythonnet 3.2.1)",
-    "New Settings -> Updates & Deps tab for manual 1-click checking and updating of requirements",
-    "Added Pause All and Resume All controls in Downloads bar with full state persistence across restarts",
-    "Completed and Failed downloads now stay in the Finished list until manually deleted by the user",
-    "Removed duplicate download confirmation popups and enabled automatic (1), (2) filename numbering",
-    "Added TikTok Short Drama Link Grabber Pro with isolated Live Stream Sniffer",
-    "App now opens directly on General (Downloads) view with author branding on Splash Screen & Sidebar"
+    "2.6.7: Fixed TikTok mid-video cutoffs (removed skip_unavailable_fragments & added Range resume verification)",
+    "Fixed Instagram video downloads (auto-retry without stale cookies + strict HTML/JSON rejection)",
+    "Fixed mid-download UI glitches/freezes (async queue persistence + atomic thumbnails + safe UI refresh)",
+    "Fixed Windows Installer to automatically close & replace old installations across Program Files (x86), Program Files, and LocalAppData"
   ],
   "mandatory": false
 }

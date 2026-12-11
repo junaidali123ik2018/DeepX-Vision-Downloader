@@ -6462,8 +6462,13 @@ class HQVideoDownloaderApp(ctk.CTk):
         active = 0
         just_finished = False
         for task_id, item in list(self.items.items()):
-            item.refresh()
-            t = self.tasks[task_id]
+            try:
+                item.refresh()
+            except Exception:
+                pass
+            t = self.tasks.get(task_id)
+            if not t:
+                continue
             if t.status in (DownloadStatus.DOWNLOADING, DownloadStatus.CONVERTING):
                 active += 1
             elif t.status in (DownloadStatus.COMPLETED, DownloadStatus.FAILED, DownloadStatus.CANCELLED):
@@ -6485,21 +6490,32 @@ class HQVideoDownloaderApp(ctk.CTk):
                         t._completion_sound_played = True
                         self._play_completion_sound()
         if just_finished:
-            self._filter_task_list()
+            try:
+                self._filter_task_list()
+            except Exception:
+                pass
         total = len(self.tasks)
         if hasattr(self, "queue_label"):
             self.queue_label.configure(text=f"{active} active  •  {total} total" if total else "No downloads yet")
         if getattr(self, "_current_page", "") == "dashboard":
             self._refresh_dashboard_metrics()
 
-        # Persist downloads (active, completed, failed) to disk until user removes them
+        # Persist downloads (active, completed, failed) off the UI thread so UI never stutters
         self._queue_save_counter = getattr(self, "_queue_save_counter", 0) + 1
-        if just_finished or self._queue_save_counter % 7 == 0:
-            try:
-                from app.queue_store import save_pending_queue
-                save_pending_queue(list(self.tasks.values()))
-            except Exception:
-                pass
+        if (just_finished or self._queue_save_counter % 15 == 0) and not getattr(self, "_saving_queue_async", False):
+            self._saving_queue_async = True
+            tasks_snapshot = list(self.tasks.values())
+
+            def _bg_save():
+                try:
+                    from app.queue_store import save_pending_queue
+                    save_pending_queue(tasks_snapshot)
+                except Exception:
+                    pass
+                finally:
+                    self._saving_queue_async = False
+
+            threading.Thread(target=_bg_save, daemon=True).start()
 
         self._schedule_refresh()
 

@@ -120,18 +120,18 @@ def apply_ytdl_robust_options(options: dict) -> dict:
 
     # Keep native networking for YouTube to avoid TLS error 56, use curl_cffi in specialized handlers
 
-    # 1. 10-Hour & Long Video Turbo Settings (IDM-grade 16 concurrency & infinite resilience)
-    options["retries"] = 50
-    options["fragment_retries"] = 100
+    # 1. Resilient & Stable Stream Settings (prevents cut-off / truncated fragments)
+    options["retries"] = 15
+    options["fragment_retries"] = 25
     options["file_access_retries"] = 15
     options["extractor_retries"] = 5
-    options["skip_unavailable_fragments"] = True
-    options["socket_timeout"] = 60
+    options["skip_unavailable_fragments"] = False
+    options["socket_timeout"] = 30
     options["continuedl"] = True
-    options["buffersize"] = 16777216  # 16 MB high-throughput buffer
-    options["http_chunk_size"] = 10485760  # 10 MB chunk size
-    options["concurrent_fragment_downloads"] = 16  # 16 parallel fragment downloads (IDM speed)
-    options["throttled_rate"] = "100K"  # Auto-reconnect if YouTube throttles speed
+    options["buffersize"] = 4194304  # 4 MB buffer
+    options.pop("http_chunk_size", None)
+    options["concurrent_fragment_downloads"] = 4
+    options["throttled_rate"] = "100K"  # Auto-reconnect if throttled
 
     # 2. Maximum Quality Preservation: Allow full client format discovery for 8K/4K/1440p/1080p60
 
@@ -299,62 +299,78 @@ def download_tiktok_fallback(
                 task.output_path = str(target_file)
             notify_fn(task)
 
-            v_req = urllib.request.Request(
-                download_url,
-                headers={
-                    "User-Agent": (
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                        "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/131.0.0.0 Safari/537.36"
-                    ),
-                    "Referer": "https://www.tiktok.com/",
-                },
-            )
+            downloaded = 0
+            total_bytes = int(d.get("size") or 0)
+            last_time = time.time()
+            last_bytes = 0
+            chunk_size = 64 * 1024
 
-            with urllib.request.urlopen(v_req, timeout=20) as v_resp, open(part_file, "wb") as out_f:
-                total_bytes = int(v_resp.headers.get("Content-Length") or d.get("size") or 0)
-                with task.lock:
-                    task.total = total_bytes if total_bytes > 0 else None
-                notify_fn(task)
+            with open(part_file, "wb") as out_f:
+                for attempt in range(5):
+                    req_headers = {
+                        "User-Agent": (
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/131.0.0.0 Safari/537.36"
+                        ),
+                        "Referer": "https://www.tiktok.com/",
+                    }
+                    if downloaded > 0:
+                        req_headers["Range"] = f"bytes={downloaded}-"
 
-                chunk_size = 64 * 1024
-                downloaded = 0
-                last_time = time.time()
-                last_bytes = 0
+                    v_req = urllib.request.Request(download_url, headers=req_headers)
+                    with urllib.request.urlopen(v_req, timeout=25) as v_resp:
+                        if attempt == 0:
+                            cl = v_resp.headers.get("Content-Length")
+                            if cl and cl.isdigit() and int(cl) > 0:
+                                total_bytes = int(cl)
+                            with task.lock:
+                                task.total = total_bytes if total_bytes > 0 else None
+                            notify_fn(task)
 
-                while True:
-                    if task.cancel_event.is_set():
-                        part_file.unlink(missing_ok=True)
-                        with task.lock:
-                            task.status = DownloadStatus.CANCELLED
-                            task.speed_bps = 0
-                        notify_fn(task)
-                        return True
+                        while True:
+                            if task.cancel_event.is_set():
+                                out_f.close()
+                                part_file.unlink(missing_ok=True)
+                                with task.lock:
+                                    task.status = DownloadStatus.CANCELLED
+                                    task.speed_bps = 0
+                                notify_fn(task)
+                                return True
 
-                    if task.pause_event.is_set():
-                        with task.lock:
-                            task.status = DownloadStatus.PAUSED
-                            task.speed_bps = 0
-                        notify_fn(task)
-                        return True
+                            if task.pause_event.is_set():
+                                with task.lock:
+                                    task.status = DownloadStatus.PAUSED
+                                    task.speed_bps = 0
+                                notify_fn(task)
+                                return True
 
-                    chunk = v_resp.read(chunk_size)
-                    if not chunk:
+                            chunk = v_resp.read(chunk_size)
+                            if not chunk:
+                                break
+
+                            out_f.write(chunk)
+                            downloaded += len(chunk)
+
+                            now = time.time()
+                            elapsed = now - last_time
+                            if elapsed >= 0.5:
+                                speed = (downloaded - last_bytes) / elapsed
+                                last_bytes = downloaded
+                                last_time = now
+                                with task.lock:
+                                    task.downloaded = downloaded
+                                    task.speed_bps = speed
+                                notify_fn(task)
+
+                    if total_bytes <= 0 or downloaded >= total_bytes:
                         break
+                    time.sleep(0.8)
 
-                    out_f.write(chunk)
-                    downloaded += len(chunk)
-
-                    now = time.time()
-                    elapsed = now - last_time
-                    if elapsed >= 0.5:
-                        speed = (downloaded - last_bytes) / elapsed
-                        last_bytes = downloaded
-                        last_time = now
-                        with task.lock:
-                            task.downloaded = downloaded
-                            task.speed_bps = speed
-                        notify_fn(task)
+            # Never mark an incomplete/truncated TikTok stream as Completed
+            if total_bytes > 0 and downloaded < int(total_bytes * 0.98):
+                part_file.unlink(missing_ok=True)
+                return False
 
             # Move part file to final file
             if target_file.exists():

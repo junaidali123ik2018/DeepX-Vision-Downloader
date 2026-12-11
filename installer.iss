@@ -1,6 +1,6 @@
 ; Script generated for DeepX Vision Downloader
 #define MyAppName "DeepX Vision Downloader"
-#define MyAppVersion "2.6.6"
+#define MyAppVersion "2.6.7"
 #define MyAppPublisher "Junaid Ali"
 #define MyAppExeName "DeepX Vision Downloader.exe"
 
@@ -18,8 +18,9 @@ SetupIconFile=assets\app_icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=admin
 DisableProgramGroupPage=yes
 CloseApplications=yes
 RestartApplications=no
@@ -42,3 +43,30 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+  OldDir32, OldDir64, OldDirUser: String;
+begin
+  if CurStep = ssInstall then
+  begin
+    { 1. Force-close any running instances so files are never locked }
+    Exec('taskkill.exe', '/F /IM "DeepX Vision Downloader.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Exec('taskkill.exe', '/F /IM "TikTok_Drama_Link_Grabber.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Sleep(800);
+
+    { 2. Remove any previous installation folders (32-bit Program Files, 64-bit Program Files, or Per-User LocalAppData) }
+    OldDir32 := ExpandConstant('{pf32}\DeepX Vision Downloader');
+    OldDir64 := ExpandConstant('{pf64}\DeepX Vision Downloader');
+    OldDirUser := ExpandConstant('{localappdata}\Programs\DeepX Vision Downloader');
+
+    if DirExists(OldDir32) then
+      DelTree(OldDir32, True, True, True);
+    if DirExists(OldDir64) then
+      DelTree(OldDir64, True, True, True);
+    if DirExists(OldDirUser) then
+      DelTree(OldDirUser, True, True, True);
+  end;
+end;
